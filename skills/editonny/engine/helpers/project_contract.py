@@ -273,7 +273,12 @@ def managed_config(edit: Path, operation: str | None = None) -> dict | None:
         raise ValueError('Scene layouts/end cards were not confirmed')
     if not visuals['cameraMotion'] and any(b.get('zoom', 1) != 1 or b.get('zoomEnd', 1) != 1 for b in config.get('blocks', [])):
         raise ValueError('Camera zoom or movement was not confirmed')
-    if not config['workflow']['audio'].get('effects') and config.get('sounds'):
+    # editonny-fork: a sound with "type": "music" is the confirmed music bed of the native route, not an effect.
+    music_beds = [s for s in config.get('sounds') or [] if isinstance(s, dict) and s.get('type') == 'music']
+    effects = [s for s in config.get('sounds') or [] if not (isinstance(s, dict) and s.get('type') == 'music')]
+    if music_beds and not config['workflow']['audio'].get('music'):
+        raise ValueError('Music was not confirmed')
+    if not config['workflow']['audio'].get('effects') and effects:
         raise ValueError('Sound effects were not confirmed')
     if operation == 'cut' and config['workflow']['editing']['scope'] not in ('full', 'intervals'):
         raise ValueError('This confirmed revision does not authorize recutting; reuse its approved cut')

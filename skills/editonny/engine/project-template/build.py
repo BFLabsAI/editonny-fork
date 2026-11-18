@@ -245,7 +245,8 @@ class Project:
             (sx0, sy0, sx1, sy1) = self.F['safeArea']
             warn(f'Format {self.format}: safe area ({sx0}, {sy0}, {sx1}, {sy1}) is approximate. Check text, buttons, and faces on the destination platform.')
         (self.W, self.H) = (self.F['W'], self.F['H'])
-        self.E = STYLES.get(c.get('style', 'paper'))
+        # editonny-fork: project.json 'palette' overrides style colours with the brand's (MOTION.md / video-design-system.yaml).
+        self.E = {**STYLES.get(c.get('style', 'paper'), {}), **{k: v for k, v in (c.get('palette') or {}).items() if isinstance(v, (str, bool))}}
         if not self.E:
             raise BuildError('style must be "paper", "night", or "amber"')
         self.video_src = os.path.join(self.edit, c.get('video', 'cut.mp4'))
@@ -1965,18 +1966,23 @@ def card_final(M, cf):
     title_y = round(H * (0.46 if H > W else 0.42))
     logo = ''
     if cf.get('logo'):
-        (lw, lh) = (round(560 * s), round(300 * s))
+        (lw, lh) = (round(float(cf.get('logoWidth', 560)) * s), round(float(cf.get('logoHeight', 300)) * s))  # editonny-fork: co-brand logos need a bigger box
         logo = f"""<div class="logo" id="end-logo" style="background-image:url({escape(resize_image(cf['logo'], lw, lh))});left:{(W - lw) // 2}px;top:{title_y - lh - round(60 * s)}px;width:{lw}px;height:{lh}px"></div>"""
     sub = f"""<div class="sub" id="end-sub" style="top:{title_y + round(90 * s)}px;font-size:{round(64 * s)}px">{escape(cf['sub'])}</div>""" if cf.get('sub') else ''
-    M.HT.append(f"""<div id="end">{logo}<div class="heading" id="end-heading" style="top:{title_y}px;font-size:{round(66 * s)}px">{rich(cf.get('title', ''))}</div>{sub}<div class="bt" id="end-bt" style="left:{(W - bw) // 2}px;top:{title_y + round(210 * s)}px;width:{bw}px;height:{bh}px;font-size:{round(52 * s)}px">{escape(cf.get('button', 'Tap Learn More'))}</div></div>""")
+    # editonny-fork: "button": null (or "") hides the call-to-action button.
+    show_bt = cf.get('button', 'Tap Learn More') not in (None, '', False)
+    bt = f"""<div class="bt" id="end-bt" style="left:{(W - bw) // 2}px;top:{title_y + round(210 * s)}px;width:{bw}px;height:{bh}px;font-size:{round(52 * s)}px">{escape(cf.get('button', 'Tap Learn More'))}</div>""" if show_bt else ''
+    M.HT.append(f"""<div id="end">{logo}<div class="heading" id="end-heading" style="top:{title_y}px;font-size:{round(66 * s)}px">{rich(cf.get('title', ''))}</div>{sub}{bt}</div>""")
     M.FT('#end', {'opacity': 0}, {'opacity': 1, 'duration': 0.25}, t0 - 0.1)
     if logo:
         M.FT('#end-logo', {'opacity': 0, 'y': 50}, {'opacity': 1, 'y': 0, 'duration': 0.45, 'ease': 'back.out(1.8)'}, t0)
     M.FT('#end-heading', {'opacity': 0, 'y': 30}, {'opacity': 1, 'y': 0, 'duration': 0.35, 'ease': 'back.out(2)'}, t0 + 0.1)
     if sub:
         M.FT('#end-sub', {'opacity': 0, 'y': 30}, {'opacity': 1, 'y': 0, 'duration': 0.35, 'ease': 'back.out(2)'}, t0 + 0.2)
-    M.FT('#end-bt', {'opacity': 0, 'y': 30}, {'opacity': 1, 'y': 0, 'duration': 0.4, 'ease': 'back.out(2)'}, t0 + 0.35)
-    M.FT('#end-bt', {'y': 0}, {'keyframes': [{'y': round(-12 * s), 'duration': 0.3, 'ease': 'power2.out'}, {'y': 0, 'duration': 0.4, 'ease': 'power2.in'}]}, t0 + 0.9)
+    if show_bt:
+        M.FT('#end-bt', {'opacity': 0, 'y': 30}, {'opacity': 1, 'y': 0, 'duration': 0.4, 'ease': 'back.out(2)'}, t0 + 0.35)
+    if show_bt:
+        M.FT('#end-bt', {'y': 0}, {'keyframes': [{'y': round(-12 * s), 'duration': 0.3, 'ease': 'power2.out'}, {'y': 0, 'duration': 0.4, 'ease': 'power2.in'}]}, t0 + 0.9)
     end = M.VFIM + M.tail
     if end - (t0 + 0.75) > 0.02:
         M.FT('#end', {'opacity': 1}, {'opacity': 1, 'duration': round(end - (t0 + 0.75), 3), 'ease': 'none'}, t0 + 0.75)
@@ -2078,7 +2084,7 @@ def scenes(M):
             M.sound('whoosh', b['start'], SOUND_SMALL, f'evidence{i}')
         if b.get('file'):
             file = M.media_blurred.get(i, b['file'])
-            media(M, f'pr{i}', file, a, z, b.get('fit', 'cover'), 'Prova', start=float(b.get('start', 0)), block_start_time=b['start'], box=f'pvw{i}', name=b['file'])
+            media(M, f'pr{i}', file, a, z, b.get('fit', 'cover'), 'Prova', start=float(b['mediaStart']) if 'mediaStart' in b else float(b.get('start', 0)), block_start_time=b['start'], box=f'pvw{i}', name=b['file'])  # editonny-fork: mediaStart = in-point inside the file
         if b.get('label'):
             pid = f'evidence-label{i}'
             at_time = b['start'] + (0.62 if b['end'] - b['start'] >= 1.6 else 0.15)
@@ -2700,7 +2706,7 @@ def captions(M):
         hcap = round(fs * 1.55)
         M.css('captions', '.cap{position:absolute;left:40px;right:40px;text-align:center;white-space:nowrap;opacity:0;z-index:50}\n.cap span{display:inline-block;font-weight:700;color:#ffffff;line-height:1.25;letter-spacing:.2px;padding:.1em .5em .14em;\n  border-radius:.45em;background:rgba(18,14,28,.55);text-shadow:0 1px 2px rgba(0,0,0,.35)}')
     else:
-        fs = F['captionFontSize']
+        fs = int(lg.get('fontSize') or F['captionFontSize'])  # editonny-fork: captions.fontSize (brand size, e.g. MOTION.md)
         hcap = round(fs * 1.3)
         M.css('captions', '.cap{position:absolute;left:40px;right:40px;text-align:center;white-space:nowrap;font-weight:900;color:#ffffff;\n  opacity:0;letter-spacing:.5px;-webkit-text-stroke:10px $captionOutline;paint-order:stroke fill;text-shadow:0 6px 18px rgba(0,0,0,.45);z-index:50}')
     (n, last) = (0, None)
@@ -2720,6 +2726,9 @@ def captions(M):
         if box:
             placement += f';left:{box[0]}px;right:auto;width:{box[1]}px'
         content = escape(text) if style == 'standard' else f'<span>{escape(text)}</span>'
+        keys = {norm_keyword(k) for k in lg.get('keywords', []) if str(k).strip()}
+        if style == 'standard' and keys:   # editonny-fork: captions.keywords light up in the style's highlight colour
+            content = ' '.join((f'<b style="color:{M.E.get("highlight", "#ffd84d")}">{escape(w)}</b>' if norm_keyword(w) in keys else escape(w)) for w in text.split(' '))
         M._HT.append(f'<div class="cap caption-cue clip" id="cap{i}" data-start="{M.rr(start_time)}" data-duration="{round(b - start_time, 3)}" data-track-index="{TRACK_CAPTION}" data-track-kind="captions" data-timeline-label="Captions · {escape(text)}" style="{placement}">{content}</div>')
         left = box[0] if box else max(0, (M.W - width) / 2 - fs)
         right = box[0] + box[1] if box else min(M.W, (M.W + width) / 2 + fs)
@@ -2729,6 +2738,12 @@ def captions(M):
         M.SET(f'#cap{i}', {'opacity': 0}, b)
         n += 1
     return n
+
+def norm_keyword(word):
+    """Keyword comparison: case- and accent-insensitive, without punctuation."""
+    word = unicodedata.normalize('NFKD', str(word).lower())
+    return ''.join(ch for ch in word if ch.isalnum())
+
 
 def split_phrase(ws, max_p, max_l):
     """Split phrase."""
