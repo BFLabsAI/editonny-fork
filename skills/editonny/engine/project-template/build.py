@@ -2708,7 +2708,10 @@ def captions(M):
     else:
         fs = int(lg.get('fontSize') or F['captionFontSize'])  # editonny-fork: captions.fontSize (brand size, e.g. MOTION.md)
         hcap = round(fs * 1.3)
-        M.css('captions', '.cap{position:absolute;left:40px;right:40px;text-align:center;white-space:nowrap;font-weight:900;color:#ffffff;\n  opacity:0;letter-spacing:.5px;-webkit-text-stroke:10px $captionOutline;paint-order:stroke fill;text-shadow:0 6px 18px rgba(0,0,0,.45);z-index:50}')
+        if lg.get('look') == 'plate':   # editonny-fork: thin text on a translucent plate (brand captions)
+            M.css('captions', '.cap{position:absolute;left:40px;right:40px;text-align:center;white-space:nowrap;opacity:0;z-index:50}\n.cap .pl{display:inline-block;font-weight:800;color:#ffffff;letter-spacing:.3px;line-height:1.2;padding:.14em .55em .18em;border-radius:.5em;background:' + str(lg.get('plate', 'rgba(27,33,47,.74)')) + ';box-shadow:0 8px 24px rgba(0,0,0,.25)}')
+        else:
+            M.css('captions', '.cap{position:absolute;left:40px;right:40px;text-align:center;white-space:nowrap;font-weight:900;color:#ffffff;\n  opacity:0;letter-spacing:.5px;-webkit-text-stroke:10px $captionOutline;paint-order:stroke fill;text-shadow:0 6px 18px rgba(0,0,0,.45);z-index:50}')
     (n, last) = (0, None)
     for (i, c) in enumerate(clean):
         (a, b) = window(i)
@@ -2717,7 +2720,7 @@ def captions(M):
         box = box_caption(M, a)
         text = ' '.join((x['text'] for x in c)).rstrip(',.')
         width = measure_text(text.upper() if style == 'standard' else text, 'Montserrat', 900 if style == 'standard' else 700, fs)
-        top = top_caption(M, a, b, hcap, last, box, width + (20 if style == 'standard' else 0.9 * fs) + 24)
+        top = int(lg['top']) if lg.get('top') is not None else top_caption(M, a, b, hcap, last, box, width + (20 if style == 'standard' else 0.9 * fs) + 24)  # editonny-fork: fixed caption row
         last = top
         if style == 'standard':
             text = text.upper()
@@ -2729,6 +2732,8 @@ def captions(M):
         keys = {norm_keyword(k) for k in lg.get('keywords', []) if str(k).strip()}
         if style == 'standard' and keys:   # editonny-fork: captions.keywords light up in the style's highlight colour
             content = ' '.join((f'<b style="color:{M.E.get("highlight", "#ffd84d")}">{escape(w)}</b>' if norm_keyword(w) in keys else escape(w)) for w in text.split(' '))
+        if style == 'standard' and lg.get('look') == 'plate':
+            content = f'<span class="pl">{content}</span>'
         M._HT.append(f'<div class="cap caption-cue clip" id="cap{i}" data-start="{M.rr(start_time)}" data-duration="{round(b - start_time, 3)}" data-track-index="{TRACK_CAPTION}" data-track-kind="captions" data-timeline-label="Captions · {escape(text)}" style="{placement}">{content}</div>')
         left = box[0] if box else max(0, (M.W - width) / 2 - fs)
         right = box[0] + box[1] if box else min(M.W, (M.W + width) / 2 + fs)

@@ -162,6 +162,45 @@ def text_outside(video: Path, w: int, h: int, fps: float, ignore: list[tuple[flo
     return {"reader": engine_value[0], "findings": sorted(together, key=lambda a: a["t"]), "safe_zone": safe_zone, "ignored": ignore, 'recognized': recognized}
 
 
+def _norm_text(text: str) -> str:
+    import unicodedata as ud  # noqa: PLC0415
+    return ''.join(ch for ch in ud.normalize('NFKD', str(text).lower()) if ch.isalnum())
+
+
+def drop_footage_text(txt: dict, cfg: dict, project: Path | None, w: int, h: int, fps: float) -> dict:
+    """editonny-fork: a finding whose text the recorded cut itself shows (wall signs, shirts, whiteboards) is footage,
+    not an overlay we placed. OCR the cut at the same sample times and drop findings whose text appears there
+    within one sample. Overlays absent from the cut are still reported."""
+    if not project or not txt.get('findings'):
+        return txt
+    try:
+        cut = (project / cfg.get('edit', '../edit')).resolve() / 'cut.mp4'
+        if not cut.is_file():
+            return txt
+        engine_value = cd.reader_value()
+        if engine_value is None:
+            return txt
+        info = probe_video(cut)
+        n_total = int(float(info['duration']) * fps - 1e-6) + 1
+        seen: dict[int, set[str]] = {}
+        with tempfile.TemporaryDirectory(prefix='editonny-cut-text-') as tmp:
+            n = cd.extract_frames(cut, Path(tmp), 0, n_total, fps, float(info.get('fps') or 30.0), True, '')
+            raw_value = cd.read_directory(engine_value, Path(tmp)) if n else {}
+        for k in range(n):
+            seen[k] = {_norm_text(it.get('t', '')) for it in raw_value.get(f'f_{k + 1:05d}.jpg', [])}
+        def in_cut(f: dict) -> bool:
+            key = _norm_text(f['text'])
+            if len(key) < 2:
+                return True
+            k0, k1 = int(round(f['t'] * fps)), int(round(f.get('end', f['t']) * fps))
+            near = set().union(*(seen.get(k, set()) for k in range(k0 - 1, k1 + 2)))
+            return any(key == s or (len(key) >= 4 and (key in s or s in key)) for s in near if s)
+        kept = [f for f in txt['findings'] if not in_cut(f)]
+        return {**txt, 'findings': kept, 'footageTextDropped': len(txt['findings']) - len(kept)}
+    except (RuntimeError, OSError, ValueError, KeyError):
+        return txt
+
+
 def footage_intervals(cfg: dict, project: Path | None, dur: float) -> list[tuple[float, float]]:
     """Time ranges (s) of the blocks that show the person's own footage. A time written as a word is looked up in
     the words of the cut; without the transcript only the blocks written in seconds are found."""
@@ -282,6 +321,7 @@ def main(argv: list[str] | None = None) -> int:
             ending_silence = [r for r in quiet_intervals if r[0] >= end_voice - 0.3]
             quiet_intervals = [r for r in quiet_intervals if r not in ending_silence]
         txt = text_outside(a.video, W, H, a.fps, footage_intervals(cfg, a.project, dur))
+        txt = drop_footage_text(txt, cfg, a.project, W, H, a.fps)
     except (RuntimeError, OSError, ValueError) as e:
         print(f'ERROR: {e}', file=sys.stderr)
         return 2
