@@ -57,6 +57,6 @@ uv run --directory '<ENGINE>' python helpers/<helper>.py --help
 - `watch_preview.py`
 - `waveform_cut.py`
 
-These modules have no command line; the helpers above and the CLI import them: `denoise.py`, `elevenlabs_api.py`, `fidelity.py`, `intake.py`, `media_policy.py`, `person_cutout.py`, `project_contract.py`, `render_vfr.py`, `spoken_numbers.py`, `transcript_corrections.py`, `workspace.py`.
+These modules have no command line; the helpers above and the CLI import them: `denoise.py`, `elevenlabs_api.py`, `fidelity.py`, `groq_transcribe.py` (fork: Groq transcription backend), `intake.py`, `media_policy.py`, `person_cutout.py`, `project_contract.py`, `render_vfr.py`, `spoken_numbers.py`, `transcript_corrections.py`, `workspace.py`.
 
 The generated project has a separate build CLI, documented in [project-template/README.md](../project-template/README.md).

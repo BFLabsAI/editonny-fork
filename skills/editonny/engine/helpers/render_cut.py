@@ -805,7 +805,7 @@ def extract(p: Plan, cfg: dict) -> Plan:
         if frame_tags(media):
             vf += ',' + frame_tags(media)
     # One-second GOP: the preview and HyperFrames seek the cut, and sparse keyframes freeze or fail those seeks.
-    enc = [*encoder_args(media, quality=cfg['crf']), '-preset', cfg['x264_preset'], '-g', str(max(1, round(fps))),
+    enc = [*encoder_args(media, quality=cfg['crf'], preset=cfg['x264_preset']), '-g', str(max(1, round(fps))),
            '-video_track_timescale', str(Fraction(cfg.get('fps_str', str(fps))).numerator), '-movflags', '+faststart']
     key_src = {"v": CACHE_VERSION, "src": str(p.src), "sig": cfg['source_hashes'][str(p.src)], "pic": round(p.pic_start, 6),
                "snap": p.pic_snapped, "frames": p.frames, "astart": round(audio_start, 6), "samples": samples, "vf": vf, "af": af,

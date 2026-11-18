@@ -59,6 +59,12 @@ TRACK_STRUCTURE = 60
 TRACK_COMPARISON_SOUND = 79
 STRUCTURE = [('stage', 'Camera and scenes'), ('inner', 'Camera: zoom and position'), ('frame', 'Frame crop'), ('bg', 'Background paper'), ('border', 'Frame border'), ('behind', 'Layer behind the person'), ('innerp', 'Cutout camera'), ('pieces', 'Animation layer'), ('backgrounds', 'Blurred background layer')]
 
+
+def sdr_h264_args(crf, preset):
+    """editonny-fork: 8-bit SDR H.264 intermediate through media_policy (VideoToolbox on macOS, libx264 fallback)."""
+    from media_policy import encoder_args
+    return encoder_args({'pix_fmt': 'yuv420p', 'encoder': 'libx264'}, quality=crf, preset=preset)
+
 def track_structure(name):
     i = [n for (n, _) in STRUCTURE].index(name)
     return f'data-track-index="{TRACK_STRUCTURE + i}" data-timeline-label="{STRUCTURE[i][1]}"'
@@ -3294,7 +3300,7 @@ def prepare_video(P, dst, boxes):
     print(f'  Baking blur into the cut ({len(boxes)} box(es))...', flush=True)
     (filter, exit) = filter_blur(boxes, P.vw, P.vh, P.fps)
     tmp = dst + '.blurring.mp4'
-    run_ffmpeg(['ffmpeg', '-v', 'error', '-y', '-i', P.video_src, '-filter_complex', filter, '-map', exit, '-map', '0:a?', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', tmp], 'bake blur into the cut')
+    run_ffmpeg(['ffmpeg', '-v', 'error', '-y', '-i', P.video_src, '-filter_complex', filter, '-map', exit, '-map', '0:a?', *sdr_h264_args(16, 'medium'), '-c:a', 'copy', '-movflags', '+faststart', tmp], 'bake blur into the cut')
     (q0, q1) = (count_frames(P.video_src), count_frames(tmp))
     if q0 and q1 and (q0 != q1):
         warn(f'blurred cut has {q1} frames; original has {q0}: check voice synchronization')
@@ -3331,7 +3337,7 @@ def blur_media(b, boxes):
     (filter, exit) = filter_blur(cx, vw, vh)
     tmp = dst + ('.tmp.mp4' if video else '.tmp' + ext)
     if video:
-        cmd = ['ffmpeg', '-v', 'error', '-y', '-i', src, '-filter_complex', filter, '-map', exit, '-an', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmp]
+        cmd = ['ffmpeg', '-v', 'error', '-y', '-i', src, '-filter_complex', filter, '-map', exit, '-an', *sdr_h264_args(16, 'medium'), '-movflags', '+faststart', tmp]
     else:
         cmd = ['ffmpeg', '-v', 'error', '-y', '-i', src, '-filter_complex', filter, '-map', exit, '-frames:v', '1', '-update', '1', tmp]
     run_ffmpeg(cmd, f"blur {b['file']}")
@@ -3400,7 +3406,7 @@ def generate_background_blurred():
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     print('  blurring the cut for the frame background...', flush=True)
     tmp = dst + '.tmp.mp4'
-    run_ffmpeg(['ffmpeg', '-v', 'error', '-y', '-i', src, '-an', '-vf', 'scale=trunc(iw/8)*2:trunc(ih/8)*2:flags=area,gblur=sigma=7', '-c:v', 'libx264', '-crf', '30', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmp], 'blur the cut for the frame background')
+    run_ffmpeg(['ffmpeg', '-v', 'error', '-y', '-i', src, '-an', '-vf', 'scale=trunc(iw/8)*2:trunc(ih/8)*2:flags=area,gblur=sigma=7', *sdr_h264_args(30, 'veryfast'), '-movflags', '+faststart', tmp], 'blur the cut for the frame background')
     os.replace(tmp, dst)
     with open(brand, 'w', encoding='utf-8') as f:
         json.dump(dict(src=sig), f)

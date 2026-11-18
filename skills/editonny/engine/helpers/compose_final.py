@@ -64,6 +64,12 @@ class ComposeError(Exception):
         self.code = code
 
 
+
+def sdr_h264_args(crf, preset):
+    """editonny-fork: 8-bit SDR H.264 intermediate through media_policy (VideoToolbox on macOS, libx264 fallback)."""
+    from media_policy import encoder_args
+    return encoder_args({'pix_fmt': 'yuv420p', 'encoder': 'libx264'}, quality=crf, preset=preset)
+
 def log(msg: str) -> None:
     print(msg, flush=True)
 
@@ -128,6 +134,7 @@ class Insert:
     clip: Path | None = None
     to_bg: bool = False        # Green screen: a split_top / split_bottom insert used as the background, without a panel.
     item: dict | None = None   # The raw edit_data item supplies darken, blur, fit, and corner settings.
+    src_in: float = 0.0        # editonny-fork: seconds into a video insert where it starts (b-roll in-point)
 
 
 @dataclass
@@ -708,7 +715,8 @@ def plan_inserts(plan: Plan, person_cutout: bool = False) -> list[Insert]:
             sfx_name = None
         ins = Insert(idx=i, type=typ, src=src, kind=kind, f0=f0, f1=f1,
                      ken_burns=bool(item.get("ken_burns", kb_default)), split=split,
-                     sfx=str(sfx_name) if (sfx_name and sfx_on) else None)
+                     sfx=str(sfx_name) if (sfx_name and sfx_on) else None,
+                     src_in=max(0.0, float(item.get("src_in", 0) or 0)) if kind == "video" else 0.0)
         if person_cutout:
             ins.item = item
         if person_cutout and typ in ("split_top", "split_bottom"):
@@ -1219,7 +1227,7 @@ def _encoder(out_tmp: Path, w: int, h: int, fps: int, n: int) -> subprocess.Pope
         ["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
          "-s", f'{w}x{h}', "-framerate", str(fps), "-i", "-",
          "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-g", str(fps),
+         *sdr_h264_args(12, "veryfast"), "-g", str(fps),
          "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
          "-frames:v", str(n), "-f", "mp4", str(out_tmp)],
         stdin=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -1230,7 +1238,7 @@ def render_insert_clip(plan: Plan, ins: Insert) -> Path:
     n = ins.f1 - ins.f0
     st = ins.src.stat()
     key = short_hash((RENDER_VERSION, str(ins.src), st.st_size, st.st_mtime_ns, ins.kind, cw, ch, n, plan.fps,
-                      ins.ken_burns, ins.idx % 4))
+                      ins.ken_burns, ins.idx % 4) + ((round(ins.src_in, 3),) if ins.src_in else ()))
     out_dir = plan.renders / "inserts"
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f'ins_{key}.mp4'
@@ -1240,9 +1248,9 @@ def render_insert_clip(plan: Plan, ins: Insert) -> Path:
     margin = 1.0 + KB_DRIFT if ins.ken_burns else 1.0
 
     if ins.kind == "video" and not ins.ken_burns:
-        ffmpeg_cmd(["-v", "error", "-y", "-stream_loop", "-1", "-i", ins.src, "-an",
+        ffmpeg_cmd(["-v", "error", "-y", "-stream_loop", "-1", *(["-ss", f'{ins.src_in:.3f}'] if ins.src_in else []), "-i", ins.src, "-an",
                     "-vf", (f'fps={plan.fps},scale={cw}:{ch}:force_original_aspect_ratio=increase:flags=lanczos,crop={cw}:{ch},setsar=1,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'),
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-g", str(plan.fps),
+                    *sdr_h264_args(12, "veryfast"), "-g", str(plan.fps),
                     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
                     "-frames:v", n, "-f", "mp4", tmp], f'prepare insert video {ins.idx + 1}')
         os.replace(tmp, out)
@@ -1269,7 +1277,7 @@ def render_insert_clip(plan: Plan, ins: Insert) -> Path:
     else:
         pw, ph = int(math.ceil(pw_target)), int(math.ceil(ph_target))
         dec = subprocess.Popen(
-            ["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-stream_loop", "-1", "-i", str(ins.src), "-an",
+            ["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-stream_loop", "-1", *(["-ss", f'{ins.src_in:.3f}'] if ins.src_in else []), "-i", str(ins.src), "-an",
              "-vf", f'fps={plan.fps},scale={pw}:{ph}:force_original_aspect_ratio=increase:flags=lanczos,crop={pw}:{ph},format=rgb24',
              "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -2849,11 +2857,11 @@ def run_video(plan: Plan, inserts: list[Insert], tracks: dict, cam: str | None, 
               base_clip: Path | None = None) -> None:
     """base_clip: the green screen clip, already on the output grid and size, used in place of the base."""
     W, H, fps, nf = plan.W, plan.H, plan.fps, plan.nf
-    from media_policy import encoder_args, frame_tags, preserve_scale
+    from media_policy import encoder_args, encoder_family, frame_tags, preserve_scale
     active_tracks = bool(tracks.get('motion')) or any(
         track and track[0] and track[1] for name, track in tracks.items() if name in ('mid', 'captions', 'top'))
     # Copying keeps the base codec, so it is valid only when that is the confirmed codec (or none was confirmed).
-    wanted = {'libx264': 'h264', 'libx265': 'hevc'}.get(plan.media_plan.get('encoder'))
+    wanted = encoder_family(plan.media_plan.get('encoder'))
     if not inserts and not active_tracks and not cam and base_clip is None and (W, H) == (plan.base_w, plan.base_h) and abs(fps - plan.base_fps) < 1e-6 \
             and (wanted is None or probe_video(plan.base).get('codec') == wanted):
         ffmpeg_cmd(['-v', 'error', '-y', '-i', plan.base, '-map', '0:v:0', '-c:v', 'copy', '-an',
@@ -2945,7 +2953,7 @@ def run_video(plan: Plan, inserts: list[Insert], tracks: dict, cam: str | None, 
     crf, preset = ("26", "veryfast") if plan.preview else ("18", "medium")
     args = ["-v", "error", "-y", *inputs, *graph_args(script), "-map", "[vout]",
             "-frames:v", str(nf), "-fps_mode", "cfr", "-r", plan.fps_str,
-            *encoder_args(plan.media_plan, quality=crf), '-preset', preset,
+            *encoder_args(plan.media_plan, quality=crf, preset=preset),
             "-an", "-f", "mp4", str(tmp_video)]
     ffmpeg_cmd(args, 'compose the final video')
 

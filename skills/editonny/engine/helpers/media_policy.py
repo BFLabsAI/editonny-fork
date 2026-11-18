@@ -56,7 +56,50 @@ def probe_capabilities() -> dict:
     return result
 
 
-def encoder_args(info: dict, available: dict | None = None, quality: str | int | None = None) -> list[str]:
+SOFTWARE_TO_HARDWARE = {'libx264': 'h264_videotoolbox', 'libx265': 'hevc_videotoolbox'}
+HARDWARE_TO_FAMILY = {'h264_videotoolbox': 'h264', 'hevc_videotoolbox': 'hevc'}
+# Pixel formats each VideoToolbox route encodes without precision loss (4:2:0 only; 4:2:2/4:4:4 and
+# 12-bit stay on libx26x). The encoded stream probes back as yuv420p / yuv420p10le.
+HARDWARE_PIX_FMT = {('h264_videotoolbox', 'yuv420p'): 'yuv420p',
+                    ('hevc_videotoolbox', 'yuv420p'): 'yuv420p',
+                    ('hevc_videotoolbox', 'yuv420p10le'): 'p010le'}
+
+
+def hardware_requested() -> bool:
+    """editonny-fork: VideoToolbox is the default on macOS; EDITONNY_ENCODER=software restores libx26x."""
+    import os
+    import sys
+    choice = os.environ.get('EDITONNY_ENCODER', 'auto').lower()
+    if choice in ('software', 'libx', 'off', '0'):
+        return False
+    return choice in ('hardware', 'videotoolbox', 'on', '1') or sys.platform == 'darwin'
+
+
+def crf_to_vt_quality(crf: float) -> int:
+    """Map an x264/x265 CRF onto VideoToolbox -q:v (1-100, higher is better).
+
+    Calibrated on a real 1080x1920 iPhone clip with VMAF (editonny-fork, 2026-11-18):
+    x264 medium CRF 18 = 97.96, h264_videotoolbox q72 ~ 97.7, q75 = 98.5; x264 veryfast CRF 26 = 85.3, q50 = 87.1.
+    """
+    return int(max(1, min(100, round(72 - (float(crf) - 18) * 2.75))))
+
+
+def hardware_encoder(codec: str, pix_fmt: str, available: dict) -> str | None:
+    if not hardware_requested():
+        return None
+    hardware = SOFTWARE_TO_HARDWARE.get(codec)
+    if hardware and hardware in available.get('encoders', []) and (hardware, pix_fmt) in HARDWARE_PIX_FMT:
+        return hardware
+    return None
+
+
+def encoder_family(encoder: str | None) -> str | None:
+    return {'libx264': 'h264', 'libx265': 'hevc', **HARDWARE_TO_FAMILY}.get(encoder or '')
+
+
+def encoder_args(info: dict, available: dict | None = None, quality: str | int | None = None,
+                 preset: str | None = None) -> list[str]:
+    """Encoder arguments. `preset` is the libx26x speed preset; VideoToolbox has none and ignores it."""
     available = available if available is not None else probe_capabilities()
     pix_fmt = info.get('pix_fmt') or 'yuv420p'
     if pix_fmt == 'yuvj420p':
@@ -64,11 +107,23 @@ def encoder_args(info: dict, available: dict | None = None, quality: str | int |
     if pix_fmt not in ('yuv420p', 'yuv420p10le', 'yuv420p12le', 'yuv422p', 'yuv422p10le', 'yuv444p', 'yuv444p10le'):
         raise ValueError(f'No validated preservation encoder for {pix_fmt}; select an explicit tested conversion')
     codec = info.get('encoder') or ('libx264' if pix_fmt in ('yuv420p', 'yuv422p', 'yuv444p') else 'libx265')
-    if codec not in available.get('encoders', []):
-        raise ValueError(f'{codec} is required for source precision; no automatic bit-depth reduction is allowed')
+    codec = {v: k for k, v in SOFTWARE_TO_HARDWARE.items()}.get(codec, codec)   # plans name the software family
     if quality is None:
         quality = 16 if info.get('is_hdr') else 18
+    hardware = hardware_encoder(codec, pix_fmt, available)
+    if hardware:
+        result = ['-c:v', hardware, '-pix_fmt', HARDWARE_PIX_FMT[(hardware, pix_fmt)],
+                  '-q:v', str(crf_to_vt_quality(quality)), '-allow_sw', '0']
+        if hardware == 'hevc_videotoolbox':
+            result += ['-tag:v', 'hvc1'] + (['-profile:v', 'main10'] if pix_fmt == 'yuv420p10le' else [])
+        else:
+            result += ['-profile:v', 'high']
+        return result + color_tags(info)
+    if codec not in available.get('encoders', []):
+        raise ValueError(f'{codec} is required for source precision; no automatic bit-depth reduction is allowed')
     result = ['-c:v', codec, '-pix_fmt', pix_fmt, '-crf', str(quality)]
+    if preset:
+        result += ['-preset', preset]
     if codec == 'libx265':
         result += ['-tag:v', 'hvc1', '-x265-params', 'log-level=error']
     return result + color_tags(info)

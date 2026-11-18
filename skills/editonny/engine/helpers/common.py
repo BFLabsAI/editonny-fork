@@ -22,6 +22,31 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+
+def _install_timing() -> None:
+    """editonny-fork: EDITONNY_TIMING=/path/timing.jsonl appends one line per helper process (script, seconds)."""
+    target = os.environ.get('EDITONNY_TIMING')
+    if not target or getattr(sys, '_editonny_timing', False):
+        return
+    import atexit
+    import time
+    sys._editonny_timing = True
+    started = time.time()
+
+    def write() -> None:
+        try:
+            line = {'at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                    'script': Path(sys.argv[0]).name, 'args': [a for a in sys.argv[1:] if a.startswith('-')][:12],
+                    'seconds': round(time.time() - started, 2)}
+            with open(target, 'a', encoding='utf-8') as out:
+                out.write(json.dumps(line) + '\n')
+        except OSError:
+            pass
+    atexit.register(write)
+
+
+_install_timing()
+
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 HELPERS_DIR = SKILL_ROOT / "helpers"
 ASSETS_DIR = SKILL_ROOT / "assets"

@@ -7,6 +7,26 @@ description: Use when installing, preparing, diagnosing, or updating editonny, o
 
 One portable entry point for local video editing and visual storytelling. Follow the user's conversation language. Preserve recorded speech and its language unless translation was requested; prompt language does not identify speech language.
 
+## editonny-fork router (read first; overrides the sections below where they conflict)
+
+This is the BF fork (`editonny-fork`, branch `fast`). It keeps every editonny guarantee (speech-measured cuts, faithful captions, no automatic image/audio additions, confirmation before editing, verified export) and removes waiting.
+
+**1. Route the request, load only what it needs**
+- No `MOTION.md` + `video-design-system.yaml` in the project root → run the setup skills first: `brand-setup` (only if a website exists) → `brand-intake` (always) → `visual-style-direction` (only for brand films/series/campaigns). Reuse the reference video and `design-assets/` instead of asking for files that are already there.
+- Pick a preset from [presets/README.md](presets/README.md) by footage and brief; read only that preset. No preset fits → standard editonny defaults.
+- Read engine references only for the step being executed.
+
+**2. Profile = the card's defaults.** `video-design-system.yaml` supplies format, captions, safe areas, rhythm, loudness and transitions. The settings card keeps its ten areas, but rows that simply follow the profile are written as one short phrase tagged _(perfil)_; spend words only on ⚠️ choices, the selected footage and the brief. The YAML never authorises music, SFX, grading, scenes or camera motion; those still come from the brief/request.
+
+**3. Fewer turns.** One preflight per session (`doctor --json`; repeat only after an install or failure). Update check: at most once per day, informational only; this fork is updated by merging `upstream` into `fast`, never by the upstream installer, so never offer to replace it with upstream. Default sample review is **agent**. After the card is accepted, run through transcription → cut → visuals → sample self-review → render → gate → export without further questions unless a blocking defect appears; post one short progress line per phase.
+
+**4. Fast media routes (already built in).** Encoding uses VideoToolbox on macOS (`EDITONNY_ENCODER=software` restores libx264/x265; calibrated by VMAF ≈ x264 CRF 18). Transcription uses Groq `whisper-large-v3-turbo` when `GROQ_API_KEY` is in the environment or a `.env` above the edit folder: only 16 kHz mono audio chunks leave the Mac; every local guard still runs; failure falls back to local Whisper. State "transcrição: Groq (só áudio)" on the card's ⚙️ line. `EDITONNY_TIMING=<edit>/timing.jsonl` logs seconds per helper; set it for every job. Video inserts accept `src_in` (seconds into the take).
+
+**5. Project folders.** When the project root contains `00-brutos*`, `01-generated-assets/` and `03-final-output/`:
+- sources are read from `00-brutos*/…` and never modified;
+- `workflow.delivery.workspaceRoot` = `<project>/01-generated-assets` (all intermediates, analyses, transcripts and the job's `exports/` live there);
+- after `workspace export`, run `python3 <EDITONNY>/scripts/publish_final.py --final-root <project>/03-final-output --title "<client or title>" <exported mp4> [<srt/vtt>]`, which creates one subfolder per final (`<dd>:<mm>-<title>`) with hard links. Report that folder as the delivery location.
+
 ## Installation and preflight
 
 For installation or setup requests, follow [the complete setup procedure](references/setup.md) before declaring readiness: prepare system tools, the locked engine, the pinned renderer/browser, the default local transcription model, local OCR for caption verification, and bundled resources. Registration alone is not a complete installation. Setup uses disposable synthetic fixtures, not user footage; it does not require an editing-settings summary.

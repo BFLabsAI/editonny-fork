@@ -114,6 +114,9 @@ def default_engine() -> str:
 
 
 def engine_label(engine: str, model: str) -> str:
+    if engine == "groq":
+        from groq_transcribe import MODEL as GROQ_MODEL
+        return f"groq/{GROQ_MODEL}"
     name = Path(model).name if ("/" in model or os.sep in model) else model
     return f"{('mlx-whisper' if engine == 'mlx' else 'faster-whisper')}/{name}"
 
@@ -556,6 +559,13 @@ def transcribe_one(video: Path | str, edit_dir: Path | str | None = None, langua
         if language not in (None, 'auto', configured):
             raise ValueError('Transcription language conflicts with confirmed settings')
         language = configured
+    groq_key = None
+    if engine in (None, "groq"):
+        import groq_transcribe
+        groq_key = groq_transcribe.find_key(edit_dir, video) if (engine == "groq" or groq_transcribe.enabled()) else None
+        if engine == "groq" and not groq_key:
+            raise EngineError('GROQ_API_KEY was not found in the environment or a .env file')
+        engine = "groq" if groq_key else None
     engine = engine or default_engine()
     language = None if (language or "").lower() in ("", "auto") else language
     out_path = transcript_path(edit_dir, video)
@@ -601,11 +611,23 @@ def transcribe_one(video: Path | str, edit_dir: Path | str | None = None, langua
     seg_base = 0
     speech_total = sum(e - s for s, e in complement(silences, 0.0, audio_len))
     if len(comp) >= int(0.2 * SAMPLE_RATE) and speech_total >= 0.1:
-        for a, b in plan_chunks(comp):
-            chunk = comp[a:b]
-            if len(chunk) < int(0.2 * SAMPLE_RATE):
-                continue
-            segments, lang = run_whisper(chunk, engine, model, language, prompt)
+        spans = [(a, b) for a, b in plan_chunks(comp) if b - a >= int(0.2 * SAMPLE_RATE)]
+        results = None
+        if engine == "groq":
+            # editonny-fork: only this chunk's 16 kHz mono audio is sent; chunks run in parallel.
+            from concurrent.futures import ThreadPoolExecutor
+            from groq_transcribe import GroqUnavailable, run_groq
+            try:
+                with ThreadPoolExecutor(max_workers=4) as pool:
+                    results = list(pool.map(lambda ab: run_groq(comp[ab[0]:ab[1]], groq_key, language, prompt), spans))
+            except GroqUnavailable as exc:
+                if verbose:
+                    print(f"{video.stem}: {exc}; transcribing locally instead", flush=True)
+                engine = default_engine()
+                results = None
+        if results is None:
+            results = [run_whisper(comp[a:b], engine, model, language, prompt) for a, b in spans]
+        for (a, _), (segments, lang) in zip(spans, results):
             detected_lang = detected_lang or lang
             raw_words.extend(collect_words(segments, a / SAMPLE_RATE, tmap, seg_base))
             seg_base += len(segments)
@@ -692,7 +714,7 @@ def main() -> None:
     ap.add_argument("--prompt", default=None,
                     help='proper names in the recording to guide spelling, for example "Kiwify, Hubla"', dest='prompt')
     ap.add_argument("--no-prompt", action="store_true", help='disable the transcription prompt', dest='in_prompt')
-    ap.add_argument("--engine", choices=("auto", "mlx", "faster-whisper"), default="auto",
+    ap.add_argument("--engine", choices=("auto", "groq", "mlx", "faster-whisper"), default="auto",
                     help='engine (default: mlx on Apple Silicon Macs, faster-whisper elsewhere)', dest='engine')
     args = ap.parse_args()
 

@@ -1,0 +1,11 @@
+# Presets (router index)
+
+Read this table, then load **one** preset file. Presets set structure and method; colours, fonts, caption look and rhythm come from the project's `MOTION.md` / `video-design-system.yaml`. No preset may enable music, SFX, grading, scenes or camera motion without the user's request.
+
+| Preset | Use when | File |
+|---|---|---|
+| SuperGeeks announcement | SuperGeeks school footage: one main speech clip + takes (kids, maker projects), 9:16 announcement | [supergeeks-anuncio.md](supergeeks-anuncio.md) |
+| Talking head | One person to camera, no b-roll; clean cuts, captions, light punch-ins only if asked | standard editonny defaults |
+| Tutorial / steps | Screen or hands-on steps; hook → steps → result → action | standard defaults + `engine/references/block-direction.md` |
+
+Ideas adapted from github.com/Prateekiiitg56/video-editing-skills (MIT) were taken as references only: fixed-time cuts, automatic grading, `x265 veryslow` and unrequested music/SFX were removed because they conflict with the editonny standard.

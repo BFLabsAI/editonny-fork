@@ -1,0 +1,162 @@
+# video-design-system.yaml — machine contract for the editonny fork
+#
+# Written by brand-intake (always) and deepened by visual-style-direction (optional).
+# MOTION.md is the human-readable prose; this file is the contract tools and agents read.
+# Every `id` here must appear, spelled the same, in MOTION.md (and in
+# design/visual-direction.md for the deep-mode sections).
+#
+# Value rules
+#   - Unknown values are the literal string "ASK ME". Never guess.
+#   - Every value that came from somewhere records `source`:
+#       typed  = typed by the user            (highest precedence)
+#       css    = design/brand-design-system.md (brand-setup)
+#       frames = sampled from examples/        (lowest precedence)
+#       default = editonny default, shown to the user and accepted
+#   - Precedence when sources disagree: typed > css > frames.
+#
+# Safety rules (editonny standard, not overridable by this file)
+#   - This file describes HOW things look when they are used. It never authorises
+#     adding them. Music, SFX, colour grading, scenes and camera motion still need an
+#     explicit request in the edit itself.
+#   - Colour grading is never applied automatically; `color.grading.policy` is fixed to
+#     on_request.
+#   - Cuts follow speech and the waveform; `rhythm` values are targets for choosing
+#     between takes and pauses, never fixed-time cuts that ignore speech.
+
+schema: editonny/video-design-system
+version: 1
+updated: "YYYY-MM-DD"
+
+brand:
+  name: "ASK ME"
+  one_liner: "ASK ME"
+  audience: "ASK ME"
+  promote: { what: "ASK ME", link: "ASK ME" }
+  feeling: []            # up to 3 of: calm, premium, playful, urgent, technical, warm, bold
+  docs: { brand: brand.md, motion: MOTION.md, css: design/brand-design-system.md, direction: null }
+
+assets:
+  logos: []              # [{ id: logo-primary, file: assets/logo.svg, use: "end card only" }]
+  fonts: []              # [{ id: font-display, family: "…", files: [], license: "ASK ME" }]
+
+colors:                  # one entry per colour, with its job
+  - id: color-bg
+    hex: "ASK ME"
+    role: background
+    use: "ASK ME"
+    avoid: "ASK ME"
+    source: typed
+  # color-surface, color-text, color-text-secondary, color-accent, color-caption-highlight …
+
+typography:
+  roles:
+    - id: type-display
+      family: "ASK ME"
+      fallback: "ASK ME"
+      weight: "ASK ME"
+      size_px_at_1080w: "ASK ME"   # size on a 1080-wide frame
+      case: "ASK ME"               # sentence | upper | as-typed
+      tracking: "ASK ME"
+      source: typed
+    # type-caption, type-label …
+
+motion:
+  fps: "source"                    # keep the source frame rate unless the user asks
+  easing:
+    - { id: ease-primary, curve: "ASK ME", use: "entrances", source: css }
+  timing:
+    enter_ms: "ASK ME"
+    hold_ms: "ASK ME"
+    exit_ms: "ASK ME"
+  handmade: "ASK ME"               # e.g. "on twos for hand-drawn text", or "none"
+  texture: "ASK ME"                # finish: grain, paper, clean …
+
+captions:
+  enabled_by_default: true         # editonny default: on, faithful, up to 3 words
+  style_id: cap-default
+  font_role: type-caption
+  position: "ASK ME"               # lower-third | center | upper-third | auto-clear-face
+  max_words_per_line: 3
+  max_lines: 1
+  case: as-spoken
+  highlight:
+    mode: "ASK ME"                 # none | active-word | keyword
+    color: color-caption-highlight
+  background: "ASK ME"             # none | shadow | outline | plate
+  min_contrast: 4.5                # WCAG AA for normal text, checked on worst-case frames
+
+safe_areas:                        # percent of frame kept free of captions and text
+  instagram-reels:   { top: "ASK ME", bottom: "ASK ME", left: "ASK ME", right: "ASK ME" }
+  tiktok:            { top: "ASK ME", bottom: "ASK ME", left: "ASK ME", right: "ASK ME" }
+  youtube-shorts:    { top: "ASK ME", bottom: "ASK ME", left: "ASK ME", right: "ASK ME" }
+  youtube:           { top: "ASK ME", bottom: "ASK ME", left: "ASK ME", right: "ASK ME" }
+
+deliverables:                      # only what the brand actually ships
+  - { id: out-9x16, aspect: "9:16", width: 1080, height: 1920, platforms: [instagram-reels] }
+  # out-16x9 1920x1080, out-1x1 1080x1080, out-4x5 1080x1350
+
+rhythm:
+  cut_cadence: "ASK ME"            # calm | medium | fast
+  avg_shot_s: { min: "ASK ME", max: "ASK ME" }
+  pause_tolerance_ms: "ASK ME"     # pauses shorter than this stay
+  hold_after_reveal_s: "ASK ME"
+
+audio:
+  music: { style: "ASK ME", policy: on_request }   # on_request | never
+  sfx:   { style: "ASK ME", policy: on_request }   # on_request | never
+  loudness: { integrated_lufs: -14, true_peak_dbtp: -1, source: default }
+
+broll:
+  allowed_sources: []              # own-footage | licensed-stock | screen-recordings | generated
+  max_screen_share_pct: "ASK ME"
+  people: "ASK ME"                 # e.g. "no identifiable people without a release"
+
+color:
+  intent: "ASK ME"                 # the look in words, e.g. "natural skin, slightly warm"
+  grading: { policy: on_request }  # fixed: never automatic
+  hdr: keep-source                 # no HDR→SDR conversion unless asked
+
+transitions:
+  allowed: []                      # e.g. [hard-cut, dissolve-short]
+  forbidden: []                    # e.g. [whip-pan, spin, glitch]
+
+never:                             # exactly five, plain words
+  - { id: never-1, rule: "ASK ME" }
+  - { id: never-2, rule: "ASK ME" }
+  - { id: never-3, rule: "ASK ME" }
+  - { id: never-4, rule: "ASK ME" }
+  - { id: never-5, rule: "ASK ME" }
+
+example_ref: "MOTION.md#example"   # the shot-by-shot example lives in prose only
+
+open_questions: []                 # every ASK ME above, listed once, for the next session
+
+# ---------------------------------------------------------------------------
+# Deep mode — added by visual-style-direction only. Absent in day-to-day projects.
+# Same file, same ids; never a second, parallel system.
+# ---------------------------------------------------------------------------
+# direction:
+#   thesis: "…"                    # one sentence: intent + tension + behavioural rule
+#   route: { id: route-a, rejected: [route-b] }
+#   invariants: [{ id: inv-…, rule: "…", test: "…" }]
+#   controlled_variables: [{ id: var-…, element: "…", range: "…", test: "…" }]
+#   anti_patterns: [{ id: anti-…, rule: "…" }]
+# tokens:                          # DTCG 2025.10 shaped values; ids match colors/typography/motion
+#   color: {}
+#   typography: {}
+#   duration: {}
+# composition: { by_aspect: { "9:16": "…", "16:9": "…", "1:1": "…", "4:5": "…" } }
+# lighting: { setup: "…", forbidden: [] }
+# camera:
+#   relationship: "…"
+#   angle_of_view: "…"
+#   support: "…"
+#   movement_trigger: "…"
+#   prohibited: []
+# continuity:
+#   entities: [{ id: ent-…, anchors: [], may_change: [], never_change: [] }]
+#   shot_ledger: design/shot-ledger.md
+# accessibility: { reduced_motion: "…", flashes_per_s_max: 3, audio_description: "ASK ME" }
+# proof_set: [{ id: proof-…, spec: "…", pass: "…" }]
+# acceptance_tests: [{ id: test-…, check: "…", binary: true }]
+# repair_log: []
