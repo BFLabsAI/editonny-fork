@@ -89,10 +89,10 @@ def build(project: Path):
     # 1 · HOOK — scan reveal, rail lands as underline, label types above
     add('sg-novidade', 0.1, 2.7,
         '<div class="lab" id="nl" style="top:250px"></div>'
-        '<div class="t" id="nt" style="top:300px;font-size:156px">NOVIDADE</div>'
+        '<div class="t" id="nt" style="top:300px;font-size:128px">NOVIDADE</div>'
         '<div class="rail" id="nr" style="left:120px;width:840px;top:300px"></div>'
         '<div class="ul" id="nu" style="left:250px;width:580px;top:474px;transform-origin:0 50%"></div>',
-        """  typeIn("#nl", "// NO COLÉGIO MIGUEL COUTO", .0, 40);
+        """  typeIn("#nl", "// NO CMC", .0, 30);
   scanReveal("#nt", "#nr", "#nu", .12, 165);
   tl.to(q("#nt"), {clipPath: "inset(0 0 100% 0)", duration: .2, ease: "power3.in"}, 2.36);
   tl.to(q("#nu"), {scaleX: 0, transformOrigin: "100% 50%", duration: .18, ease: "power3.in"}, 2.36);
@@ -161,7 +161,7 @@ def build(project: Path):
                    f'<span id="sk{k}s" style="font-family:Mono,monospace;font-weight:700;font-size:30px;padding:6px 14px;border-radius:10px;color:#fff;background:{GRN}">OK</span></div>'
                    for k in range(3))
     add('sg-skills', 25.75, 29.35,
-        '<div id="sh" style="position:absolute;left:96px;top:240px;width:888px;border-radius:30px;padding:2px;'
+        '<div id="sh" style="position:absolute;left:120px;top:240px;width:840px;border-radius:30px;padding:2px;'
         'background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.04) 40%,rgba(0,255,252,.25));box-shadow:0 24px 60px rgba(0,0,0,.45)">'
         '<div style="border-radius:28px;padding:26px 34px 10px;background:rgba(17,22,34,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)">'
         f'<div style="display:flex;align-items:center;gap:12px;font-family:Mono,monospace;font-size:28px;color:#8fa0bf;margin-bottom:10px">'

@@ -81,7 +81,7 @@ def build(project: Path):
         + svg('d ic1', 70, 640, 120, 120, GEAR) + svg('d ic2', 880, 560, 100, 100, STAR) + svg('d ic3', 860, 900, 130, 120, SPIRAL)
         + svg('d ic4', 60, 960, 130, 120, PENCIL) + svg('d ic5', 560, 130, 100, 100, STAR, extra=';transform:scale(.6)')
         + '<div class="hand" id="idea" style="left:610px;top:450px;font-size:96px;transform:rotate(-6deg)">ideias!</div>'
-        + f'<div id="ct" style="position:absolute;left:60px;top:1090px"><div style="background:{RED};color:#fff;font-weight:900;font-size:76px;line-height:1;'
+        + f'<div id="ct" style="position:absolute;left:150px;top:1090px"><div style="background:{RED};color:#fff;font-weight:900;font-size:76px;line-height:1;'
           f'padding:12px 24px 14px;border-radius:14px;box-shadow:0 14px 34px rgba(237,33,36,.35)">+CRIATIVO</div></div>',
         """  tl.fromTo(q("#glow"), {opacity: 0, scale: .3}, {opacity: 1, scale: 1, duration: .5, ease: "expo.out"}, .35);
 """ + draw_all('.bulb', .0, .45, .05) + """  tl.fromTo(q(".ray"), {opacity: 0, scaleY: 0}, {opacity: 1, scaleY: 1, duration: .3, ease: "expo.out", stagger: .015}, .38);
@@ -111,7 +111,7 @@ def build(project: Path):
   tl.to(q(".pulse"), {opacity: 0, duration: .1}, 1.15);
 """ + draw_all('.chip', .55, .5, .02) + """  tl.to(q(".chip path"), {stroke: "#00FFFC", duration: .1}, 1.1);
 """ + draw_all('.robot', .75, .5) + draw_all('.code', .9, .4) + """  tl.fromTo(q(".robot"), {rotation: 0}, {rotation: 8, duration: .18, ease: "sine.inOut", yoyo: true, repeat: 3, transformOrigin: "50% 100%"}, 1.3);
-  typeIn("#tl1", "CIÊNCIA DA COMPUTAÇÃO + ROBÓTICA", .85, 44);
+  typeIn("#tl1", "CÓDIGO + ROBÓTICA", .85, 34);
   tl.to(q("svg, #tl1"), {opacity: 0, duration: .16, ease: "power2.in"}, 2.0);""")
 
     # ---------- 100% PRÁTICA (21.00–23.00) over her punch-in: number counts, 10 segments light up, word lands
@@ -194,7 +194,7 @@ def build(project: Path):
           '<img id="lsfull" src="assets/sg-logo-dark.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0"/></div>'
         + f'<svg id="ex" style="position:absolute;left:505px;top:745px" width="70" height="70" viewBox="0 0 100 100"><path d="M20 20L80 80M80 20L20 80" stroke="{RED}" stroke-width="13" stroke-linecap="round" fill="none" stroke-dasharray="86" stroke-dashoffset="86"/></svg>'
         + '<img id="ecm" src="assets/cmc-logo.png" style="position:absolute;left:300px;top:840px;width:480px;height:300px;object-fit:contain;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))"/>'
-        + '<div class="t" id="eu" style="top:1235px;font-size:104px;text-shadow:0 0 30px rgba(0,255,252,.35),0 8px 28px rgba(0,0,0,.5)">UNIVERSO <span class="r">MAKER</span></div>'
+        + '<div class="t" id="eu" style="top:1244px;font-size:74px;text-shadow:0 0 30px rgba(0,255,252,.35),0 8px 28px rgba(0,0,0,.5)">UNIVERSO <span class="r">MAKER</span></div>'
         + '<div class="ul" id="euu" style="left:330px;width:420px;top:1362px;transform-origin:50% 50%"></div>'
         + '<div class="lab" id="es" style="top:1400px;font-size:40px;color:#FFFC00;letter-spacing:2px"></div>',
         """  tl.fromTo(q("#world"), {scale: 1.25, opacity: 0}, {scale: 1, opacity: 1, duration: 1.1, ease: "expo.out"}, 0);

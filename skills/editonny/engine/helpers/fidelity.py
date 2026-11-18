@@ -277,8 +277,10 @@ def verify_media(candidate: Path, project: Path, reference: dict | None = None) 
         try:
             from project_contract import validate_caption_language
             validate_caption_language(config, read_json(edit / 'transcripts/cut.json'))
-            from quality_gate import text_outside
-            text = text_outside(candidate, video['width'], video['height'], 3)
+            from quality_gate import drop_footage_text_cut, footage_intervals, text_outside
+            # editonny-fork: like the gate, ignore footage text inside inserted footage blocks and text the cut already shows
+            ignore = footage_intervals(config, None, float(video.get('duration') or 0) or 1e9)
+            text = drop_footage_text_cut(text_outside(candidate, video['width'], video['height'], 3, ignore), edit / 'cut.mp4', 3)
             if text['reader'] is None:
                 checks.append({'name': 'captionLayout', 'status': 'not_checked', 'required': True, 'detail': 'No local text reader is available'})
             else:

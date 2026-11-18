@@ -168,33 +168,52 @@ def _norm_text(text: str) -> str:
 
 
 def drop_footage_text(txt: dict, cfg: dict, project: Path | None, w: int, h: int, fps: float) -> dict:
+    """editonny-fork: wrapper that resolves the project's cut and calls drop_footage_text_cut."""
+    if not project:
+        return txt
+    return drop_footage_text_cut(txt, (project / cfg.get('edit', '../edit')).resolve() / 'cut.mp4', fps)
+
+
+def drop_footage_text_cut(txt: dict, cut: Path, fps: float) -> dict:
     """editonny-fork: a finding whose text the recorded cut itself shows (wall signs, shirts, whiteboards) is footage,
-    not an overlay we placed. OCR the cut at the same sample times and drop findings whose text appears there
-    within one sample. Overlays absent from the cut are still reported."""
-    if not project or not txt.get('findings'):
+    not an overlay we placed. The cut is read at the same sample times; a finding is footage when similar text
+    (fuzzy, >= 0.75) appears in the cut within 3 s — punch-ins and crops re-frame footage text but do not add it."""
+    import difflib  # noqa: PLC0415
+    if not txt.get('findings') or not Path(cut).is_file():
         return txt
     try:
-        cut = (project / cfg.get('edit', '../edit')).resolve() / 'cut.mp4'
-        if not cut.is_file():
-            return txt
         engine_value = cd.reader_value()
         if engine_value is None:
             return txt
         info = probe_video(cut)
         n_total = int(float(info['duration']) * fps - 1e-6) + 1
-        seen: dict[int, set[str]] = {}
         with tempfile.TemporaryDirectory(prefix='editonny-cut-text-') as tmp:
             n = cd.extract_frames(cut, Path(tmp), 0, n_total, fps, float(info.get('fps') or 30.0), True, '')
             raw_value = cd.read_directory(engine_value, Path(tmp)) if n else {}
-        for k in range(n):
-            seen[k] = {_norm_text(it.get('t', '')) for it in raw_value.get(f'f_{k + 1:05d}.jpg', [])}
+        w, h = int(info.get('display_width') or info['width']), int(info.get('display_height') or info['height'])
+
+        def box(it):
+            x0, y1 = float(it['x']) * w, (1 - float(it['y']) - float(it['h'])) * h
+            return (x0, y1, x0 + float(it['w']) * w, y1 + float(it['h']) * h)
+        seen = {k: [(_norm_text(it.get('t', '')), box(it)) for it in raw_value.get(f'f_{k + 1:05d}.jpg', [])] for k in range(n)}
+        win = max(1, int(round(3 * fps)))
+
         def in_cut(f: dict) -> bool:
             key = _norm_text(f['text'])
             if len(key) < 2:
                 return True
             k0, k1 = int(round(f['t'] * fps)), int(round(f.get('end', f['t']) * fps))
-            near = set().union(*(seen.get(k, set()) for k in range(k0 - 1, k1 + 2)))
-            return any(key == s or (len(key) >= 4 and (key in s or s in key)) for s in near if s)
+            bx, by, bw, bh = f['box']
+            for k in range(k0 - win, k1 + win + 1):
+                for s, (x0, y0, x1, y1) in seen.get(k, []):
+                    if not s:
+                        continue
+                    if key == s or (len(key) >= 4 and (key in s or s in key)) or difflib.SequenceMatcher(None, key, s).ratio() >= 0.75:
+                        return True
+                    # same printed object (a sign) whose small words the cut's OCR missed: horizontal overlap, close below
+                    if min(bx + bw, x1) - max(bx, x0) > 0.5 * min(bw, x1 - x0) and 0 <= y0 - (by + bh) <= 220 and bh <= 40:
+                        return True
+            return False
         kept = [f for f in txt['findings'] if not in_cut(f)]
         return {**txt, 'findings': kept, 'footageTextDropped': len(txt['findings']) - len(kept)}
     except (RuntimeError, OSError, ValueError, KeyError):
