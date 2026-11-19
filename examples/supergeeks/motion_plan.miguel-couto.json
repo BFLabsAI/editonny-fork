@@ -1,0 +1,23 @@
+{
+  "video": "SuperGeeks × Colégio Miguel Couto — approved 2026-11-18 (v8)",
+  "brand": {
+    "logo_primary": "assets/sg-logo-dark.png",
+    "logo_icon": "assets/sg-icon.png",
+    "logo_partner": "assets/cmc-logo.png"
+  },
+  "beats": [
+    {"type": "scan_title", "start": 0.1, "end": 2.7, "text": "NOVIDADE", "label": "// NO CMC", "size": 128},
+    {"type": "doodle_burst", "start": 5.4, "end": 8.2, "tag": "+CRIATIVO", "hand": "ideias!", "bulb": [680, 170], "tag_pos": [150, 1090]},
+    {"type": "assemble", "start": 12.5, "end": 14.35, "words": ["CURSO", "MAKER"], "label": "<curso_maker />", "top": 980},
+    {"type": "roll_range", "start": 14.45, "end": 16.12, "first": "2º", "rolls": ["2º", "3º", "4º", "5º"], "mid": "AO", "label": "TURMAS", "unit": "ANO"},
+    {"type": "circuit_tech", "start": 18.8, "end": 21.0, "label": "CÓDIGO + ROBÓTICA"},
+    {"type": "count_blocks", "start": 21.0, "end": 23.0, "value": 100, "suffix": "%", "word": "PRÁTICA", "segments": 10},
+    {"type": "terminal_list", "start": 25.75, "end": 29.35, "command": "supergeeks --skills",
+     "items": [{"text": "pensamento_crítico", "at": 0.23}, {"text": "raciocínio_lógico", "at": 1.70}, {"text": "concentração", "at": 2.73}]},
+    {"type": "prism_word", "start": 29.4, "end": 31.1, "text": "INOVAÇÃO", "size": 150, "out": 1.48, "seed": 7},
+    {"type": "prism_word", "start": 31.05, "end": 33.1, "text": "PREPARAÇÃO", "size": 102, "out": 1.82, "seed": 9},
+    {"type": "iris", "start": 44.85, "end": 45.25},
+    {"type": "space_endcard", "start": 45.21, "end": 48.71, "title": ["UNIVERSO", "MAKER"], "sub": "> sejam bem-vindos_", "title_size": 74,
+     "orbit_icons": ["gear", "robot", "bulb", "code"]}
+  ]
+}

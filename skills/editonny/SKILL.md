@@ -22,7 +22,13 @@ This is the BF fork (`editonny-fork`, branch `fast`). It keeps every editonny gu
 
 **4. Fast media routes (already built in).** Encoding uses VideoToolbox on macOS (`EDITONNY_ENCODER=software` restores libx264/x265; calibrated by VMAF ≈ x264 CRF 18). Transcription uses Groq `whisper-large-v3-turbo` when `GROQ_API_KEY` is in the environment or a `.env` above the edit folder: only 16 kHz mono audio chunks leave the Mac; every local guard still runs; failure falls back to local Whisper. State "transcrição: Groq (só áudio)" on the card's ⚙️ line. `EDITONNY_TIMING=<edit>/timing.jsonl` logs seconds per helper; set it for every job. Video inserts accept `src_in` (seconds into the take).
 
-**5. Project folders.** When the project root contains `00-brutos*`, `01-generated-assets/` and `03-final-output/`:
+**5. Premium motion standard (all brands).** Overlays come from [presets/motion-pack](presets/motion-pack/README.md): write `<EDIT>/motion_plan.json` from the measured words, run `motion_pack.py`, compose. Follow its system rules (one visual language, state change per beat, never over faces, safe zone x 140–940 / y 170–1632, punch-in cut on every return to the speaker, banned devices). Captions: `captions.look: "plate"`, `fontSize: 52`, `top: 1240`, `keywords` from the brand vocabulary. Music bed: a `sounds` entry with `"type": "music"`, clearly audible ≈ 8 dB under the voice, swelling only after the last word.
+
+**6. Approval loop (mandatory, saves renders).** Stills of every beat at its lock moment → user OK → one full render → own 1 fps review + gate → light preview (< 30 MB) of that exact file → explicit OK on that file → `workspace reference` → gate → export → publish. Never record the user's approval of stills as approval of a render. If the user pre-approves a small change ("pode exportar direto"), quote that message in the reference record.
+
+**7. Machine limits (8 GB Mac).** Never run more than 2 engine/uv/ffmpeg-heavy processes at once (21 parallel transcriptions froze the Mac). HyperFrames renders with 1 worker (~4–5 min for 48 s); render in the background and keep working.
+
+**8. Project folders.** When the project root contains `00-brutos*`, `01-generated-assets/` and `03-final-output/`:
 - sources are read from `00-brutos*/…` and never modified;
 - `workflow.delivery.workspaceRoot` = `<project>/01-generated-assets` (all intermediates, analyses, transcripts and the job's `exports/` live there);
 - after `workspace export`, run `python3 <EDITONNY>/scripts/publish_final.py --final-root <project>/03-final-output --title "<client or title>" <exported mp4> [<srt/vtt>]`, which creates one subfolder per final (`<dd>:<mm>-<title>`) with hard links. Report that folder as the delivery location.

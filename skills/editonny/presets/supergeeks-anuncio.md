@@ -19,7 +19,10 @@ Load only when the router picks this preset. Visual values (colours, fonts, capt
 - Implement as `inserts` (`type: full`, `src`, `src_in`, `start`, `end`, `sfx: none`) in `edit_data.json`; inserts are video-only, her voice continues.
 - Prefer steady, well-exposed windows; skip shaky or blurry seconds. Never show a child in an unflattering or distressing moment.
 
-## Premium motion layer (standing request: interactive, dynamic, lettering — an upsell piece)
+## Premium motion layer
+Build it with the brand-agnostic [motion pack](motion-pack/README.md); the approved SuperGeeks plan is `examples/supergeeks/motion_plan.miguel-couto.json` in the repo root.
+
+### Original notes (standing request: interactive, dynamic, lettering — an upsell piece)
 The user asked (2026-11-18) for every SuperGeeks video to be highly interactive: dynamic cuts, movement, motion and lettering. Propose this full layer in the card by default (still listed so it is accepted), following MOTION.md [example] and [scenes]. Music/SFX remain a separate ⚠️ question.
 - **Logo intro / end card:** SuperGeeks logo (`00-brutos-*/design-assets/`), clean animated reveal ≤1.2 s, end card "SuperGeeks + <school>" held ≥1.5 s. Logos are never distorted or recoloured.
 - **Kinetic keywords:** 3–5 key phrases (e.g. "100% prática", "raciocínio lógico · foco · pensamento crítico") as animated type, one idea at a time, aligned to the measured word (may anticipate ≤0.15 s).

@@ -1,0 +1,124 @@
+# SuperGeeks — machine contract. Prose twin: MOTION.md (same ids). Schema: editonny/video-design-system v1.
+# Describes HOW things look when used; never authorises music, SFX, grading, scenes or camera motion.
+# Grading is always on_request. Cuts follow speech. Precedence: typed > css > frames.
+schema: editonny/video-design-system
+version: 1
+updated: "2026-11-18"
+
+brand:
+  name: SuperGeeks
+  one_liner: "Escola de Programação, Robótica, Tecnologia e Inovação para crianças e jovens; curso Maker In-School nos colégios parceiros"
+  audience: "Pais e comunidade escolar dos colégios parceiros"
+  promote: { what: "Curso Maker SuperGeeks na grade curricular do colégio", link: null, cta: none }
+  feeling: [playful, technical, bold]
+  look: "Geek energy, premium finish"
+  docs: { brand: brand.md, motion: MOTION.md, css: 01-generated-assets/design/brand-design-system.md, direction: null }
+
+assets:
+  logos:
+    - { id: logo-icon, file: 01-generated-assets/design/logos/supergeeks-icon.png, use: "intro pop, chips" }
+    - { id: logo-horizontal-light, file: 01-generated-assets/design/logos/supergeeks-horizontal-on-light.png, use: "light backgrounds" }
+    - { id: logo-horizontal-dark, file: 01-generated-assets/design/logos/supergeeks-horizontal-on-dark.png, use: "end card on navy" }
+    - { id: logo-angelus, file: 01-generated-assets/design/logos/schools/angelus.png, use: "end card, any bg", source: typed }
+    - { id: logo-miguel-couto, file: 01-generated-assets/design/logos/schools/miguel-couto.png, use: "end card, dark bg only", source: typed }
+    - { id: logo-multiplos-educar, file: 01-generated-assets/design/logos/schools/multiplos-educar.png, use: "end card, light bg only", source: typed }
+  fonts:
+    - { id: font-montserrat, family: Montserrat, files: [engine/project-template/assets/fonts/Montserrat.ttf], license: OFL }
+    - { id: font-nunito, family: Nunito, files: [01-generated-assets/design/fonts/Nunito-VariableFont_wght.ttf], license: OFL }
+
+colors:
+  - { id: color-red, hex: "#ED2124", role: accent, use: "brand word, keyword plates, end card", avoid: "full-frame wash", source: css }
+  - { id: color-red-dark, hex: "#E21216", role: accent-pressed, use: "shadow side of red", avoid: "text", source: css }
+  - { id: color-navy, hex: "#1B212F", role: text-dark, use: "text on light plates, end card bg", avoid: "", source: css }
+  - { id: color-white, hex: "#FFFFFF", role: background-light, use: "captions, plates", avoid: "", source: css }
+  - { id: color-blue, hex: "#428CE8", role: secondary, use: "info chips, In-School tag", avoid: "next to red in one element", source: css }
+  - { id: color-caption-highlight, hex: "#FFFC00", role: caption-highlight, use: "spoken keyword", avoid: "large areas", source: css }
+  - { id: color-glitch-cyan, hex: "#00FFFC", role: glitch, use: "RGB split 2–4 frames", avoid: "static use", source: css }
+  - { id: color-glitch-magenta, hex: "#FC00FF", role: glitch, use: "RGB split 2–4 frames", avoid: "static use", source: css }
+  - { id: color-success, hex: "#2BC016", role: success, use: "check marks", avoid: "", source: css }
+
+typography:
+  roles:
+    - { id: type-display, family: Montserrat, fallback: sans-serif, weight: 900, size_px_at_1080w: "120-170", case: "sentence | upper for punches", tracking: 0, source: css }
+    - { id: type-caption, family: Montserrat, fallback: sans-serif, weight: 800, size_px_at_1080w: "64-72", case: as-spoken, tracking: 0, source: css }
+    - { id: type-label, family: Montserrat, fallback: sans-serif, weight: 700, size_px_at_1080w: "40-48", case: sentence, tracking: 0, source: css }
+    - { id: type-support, family: Nunito, fallback: "Montserrat 600", weight: 700, size_px_at_1080w: "36-42", case: sentence, tracking: 0, source: css }
+
+motion:
+  fps: source
+  easing:
+    - { id: ease-primary, curve: ease-in-out, use: "moves, wipes", source: css }
+    - { id: ease-pop, curve: "cubic-bezier(.2,.9,.3,1.08)", use: "text pops (≤8% overshoot)", source: default }
+    - { id: ease-loop, curve: linear, use: "ambient loops", source: css }
+  timing: { enter_ms: "200-300", hold_ms: "speech + 400", exit_ms: "150-200" }
+  camera: { push_in_pct: "3-6 per talking-head shot", punch_in_pct: "8-12, max 1 per sentence" }
+  handmade: none
+  texture: "clean digital; scanline/matrix accent only on glitch moments"
+
+captions:
+  enabled_by_default: true
+  style_id: cap-sg
+  font_role: type-caption
+  position: lower-middle        # y ≈ 62–72% of height, clear of faces
+  max_words_per_line: 3
+  max_lines: 2
+  case: as-spoken
+  highlight: { mode: keyword, color: color-caption-highlight }
+  background: "shadow + 3px navy outline"
+  min_contrast: 4.5
+  hide_when_kinetic_duplicates: true
+
+safe_areas:
+  instagram-reels: { x_px: [140, 940], y_px: [230, 1530], frame: [1080, 1920], source: default, note: "verify against current app UI" }
+
+deliverables:
+  - { id: out-9x16, aspect: "9:16", width: 1080, height: 1920, platforms: [instagram-reels] }
+
+rhythm:
+  cut_cadence: fast
+  avg_shot_s: { min: 1.5, max: 3.0 }
+  broll_shot_s: { min: 1.5, max: 3.5 }
+  pause_tolerance_ms: 250
+  hold_after_reveal_s: { min: 0.6, max: 1.0 }
+  open_on_speaker_s: { min: 2, max: 3 }
+  max_static_s: 4
+
+audio:
+  music: { style: "kids music with an upbeat techy beat; ducked under voice", policy: standing_request_confirm_track_per_video, source: typed }
+  sfx: { style: "soft whoosh/pop on motion beats", policy: on_request }
+  loudness: { integrated_lufs: -14, true_peak_dbtp: -1, source: default }
+
+broll:
+  allowed_sources: [client-folder-takes]
+  max_screen_share_pct: 55
+  min_screen_share_pct: 35
+  people: "kids only in positive, active moments; no faces covered; footage authorised by the schools (typed)"
+
+color:
+  intent: "natural, true to source"
+  grading: { policy: on_request }
+  hdr: keep-source
+
+transitions:
+  allowed: [hard-cut, punch-in-cut, transition-zoom, transition-glitch, whip-on-broll]
+  limits: { transition-glitch: "≤ 6 frames, max 3 per video" }
+  forbidden: [dissolve-on-speech, spin, page-curl, film-burn, flash, strobe]
+
+never:
+  - { id: never-1, rule: "Distort, recolour or retype the logo", source: default }
+  - { id: never-2, rule: "Show a child in an unflattering or distressing moment", source: default }
+  - { id: never-3, rule: "Cover her face or a child's face with text/graphics", source: default }
+  - { id: never-4, rule: "Flash/strobe above 3 per second", source: default }
+  - { id: never-5, rule: "Let music or effects compete with her voice (music ducked; SFX only when asked)", source: default }
+
+scenes:
+  preferred: [text-pop, text-spring, text-impact, text-red-word, text-chromatic, text-color-glitch, text-typewriter,
+              completed-checklist, glass-list, pointer-underline, pointer-highlighter, transition-glitch, transition-zoom,
+              entrance-zoom-one, call-to-action]
+  custom: [logo-intro, end-card-cobrand, lower-third]
+
+example_ref: "MOTION.md#example"
+
+open_questions:
+  - "Confirm the five never rules"
+  - "Music track per video"
