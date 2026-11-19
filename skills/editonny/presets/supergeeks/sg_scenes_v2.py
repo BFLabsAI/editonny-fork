@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SuperGeeks motion pack v2 — custom HyperFrames scenes for the Colégio Miguel Couto edit.
 
-One system, not decorations (MOTION.md + hyperframes + motion-director craft rules):
+One system, not decorations (MOTION.md + hyperframes craft rules):
 - signal rail: a thin cyan line that sweeps to reveal a word, then becomes its red underline (relay);
 - inspection corners: brackets that lock onto a real object in the footage;
 - type: Montserrat 900 white, one red accent word; Mono labels as small tracked caps;

@@ -53,12 +53,8 @@ It adds speed, a brand setup, a reusable premium motion system and the approval 
    ```bash
    npx hyperframes@0.8.179 skills
    ```
-6. Optional, as a craft reference: the third-party `hyperframes-motion-director` skill. It is not vendored because it ships no licence, and its own black/gold look must be ignored.
-   ```bash
-   npx skills add https://github.com/geekjourneyx/hyperframes-motion-director --skill hyperframes-motion-director
-   ```
-7. Put `GROQ_API_KEY=...` in a `.env` file in the video project root. Never commit it; `.env` is gitignored.
-8. Run the diagnostic:
+6. Put `GROQ_API_KEY=...` in a `.env` file in the video project root. Never commit it; `.env` is gitignored.
+7. Run the diagnostic:
    ```bash
    python3 skills/editonny/scripts/editonny.py doctor
    ```
