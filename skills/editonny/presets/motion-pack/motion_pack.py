@@ -373,7 +373,9 @@ def beat_space_endcard(b, p):
     slices = ''.join(f'<div class="ls" id="ls{k}" style="position:absolute;inset:0;clip-path:inset({k * 12.5}% 0 {87.5 - k * 12.5}% 0)">'
                      f'<img src="{esc(logo)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"/></div>' for k in range(8))
     partner_html = (f'<svg id="ex" style="position:absolute;left:505px;top:745px" width="70" height="70" viewBox="0 0 100 100"><path d="M20 20L80 80M80 20L20 80" stroke="{b["accent"]}" stroke-width="13" stroke-linecap="round" fill="none" stroke-dasharray="86" stroke-dashoffset="86"/></svg>'
-                    f'<img id="ecm" src="{esc(partner)}" style="position:absolute;left:300px;top:840px;width:480px;height:300px;object-fit:contain;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))"/>') if partner else ''
+                    + (f'<div id="ecm" style="position:absolute;left:270px;top:860px;width:540px;height:270px;border-radius:36px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center">'
+                     f'<img src="{esc(partner)}" style="width:470px;height:220px;object-fit:contain"/></div>' if p.get('partner_plate') else
+                     f'<img id="ecm" src="{esc(partner)}" style="position:absolute;left:300px;top:840px;width:480px;height:300px;object-fit:contain;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))"/>')) if partner else ''
     body = ('<div id="world" style="position:absolute;inset:0">'
             f'<div id="neb1" style="position:absolute;left:-200px;top:-150px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,{b["accent"]}73,transparent 65%)"></div>'
             f'<div id="neb2" style="position:absolute;left:400px;top:1100px;width:1000px;height:1000px;border-radius:50%;background:radial-gradient(circle,{b["secondary"]}73,transparent 65%)"></div>'

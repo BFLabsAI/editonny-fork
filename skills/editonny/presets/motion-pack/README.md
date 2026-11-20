@@ -50,7 +50,7 @@ All times are seconds on the cut, except `at` inside a beat, which is seconds fr
 | `terminal_list` | lists of skills/benefits on spoken words | `command`, `items:[{text, at}]` |
 | `prism_word` | abstract value words (innovation, preparation…); chain two for "X e Y" | `text`, `size` (≤150 for 8 letters, ≈102 for 10), `out`, `seed`, `top` |
 | `iris` | transition into the end card (0.4 s, ends on the last spoken word) | — |
-| `space_endcard` | brand outro, 3–3.5 s held after speech | `title:[plain, accent]`, `sub`, `title_size` (≤74), `orbit_icons`, `logo`, `partner` |
+| `space_endcard` | brand outro, 3–3.5 s held after speech | `title:[plain, accent]`, `sub`, `title_size` (≤74), `orbit_icons`, `logo`, `partner`, `partner_plate` (true for dark logos on the dark card) |
 
 Place each beat on measured words from `transcripts/cut.json`; a beat may anticipate its word by ≤ 0.15 s. Captions hide automatically during beats that repeat the spoken words.
 

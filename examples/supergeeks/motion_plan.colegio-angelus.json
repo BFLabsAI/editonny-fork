@@ -1,0 +1,135 @@
+{
+ "video": "SuperGeeks × Colégio Angelus",
+ "brand": {
+  "logo_primary": "assets/sg-logo-dark.png",
+  "logo_icon": "assets/sg-icon.png",
+  "logo_partner": "assets/partner-logo.png"
+ },
+ "beats": [
+  {
+   "type": "scan_title",
+   "start": 0.1,
+   "end": 2.6,
+   "text": "NOVIDADE",
+   "label": "// NO ANGELUS",
+   "size": 128
+  },
+  {
+   "type": "doodle_burst",
+   "start": 5.2,
+   "end": 7.9,
+   "tag": "+CRIATIVO",
+   "hand": "ideias!",
+   "bulb": [
+    800,
+    180
+   ],
+   "tag_pos": [
+    150,
+    1090
+   ]
+  },
+  {
+   "type": "assemble",
+   "start": 12.25,
+   "end": 14.15,
+   "words": [
+    "CURSO",
+    "MAKER"
+   ],
+   "label": "<curso_maker />",
+   "top": 980
+  },
+  {
+   "type": "roll_range",
+   "start": 14.15,
+   "end": 15.8,
+   "first": "2º",
+   "rolls": [
+    "2º",
+    "3º",
+    "4º",
+    "5º"
+   ],
+   "mid": "AO",
+   "label": "TURMAS",
+   "unit": "ANO",
+   "hidesCaptions": true
+  },
+  {
+   "type": "circuit_tech",
+   "start": 18.85,
+   "end": 20.85,
+   "label": "CÓDIGO + ROBÓTICA"
+  },
+  {
+   "type": "count_blocks",
+   "start": 20.85,
+   "end": 22.85,
+   "value": 100,
+   "suffix": "%",
+   "word": "PRÁTICA",
+   "segments": 10
+  },
+  {
+   "type": "terminal_list",
+   "start": 25.7,
+   "end": 29.95,
+   "command": "supergeeks --skills",
+   "items": [
+    {
+     "text": "pensamento_crítico",
+     "at": 0.51
+    },
+    {
+     "text": "raciocínio_lógico",
+     "at": 1.94
+    },
+    {
+     "text": "concentração",
+     "at": 3.18
+    }
+   ]
+  },
+  {
+   "type": "prism_word",
+   "start": 30.0,
+   "end": 31.6,
+   "text": "INOVAÇÃO",
+   "size": 150,
+   "out": 1.38,
+   "seed": 7
+  },
+  {
+   "type": "prism_word",
+   "start": 31.5,
+   "end": 33.4,
+   "text": "PREPARAÇÃO",
+   "size": 102,
+   "out": 1.7,
+   "seed": 9
+  },
+  {
+   "type": "iris",
+   "start": 44.15,
+   "end": 44.55
+  },
+  {
+   "type": "space_endcard",
+   "start": 44.51,
+   "end": 48.01,
+   "title": [
+    "UNIVERSO",
+    "MAKER"
+   ],
+   "sub": "> sejam bem-vindos_",
+   "title_size": 74,
+   "orbit_icons": [
+    "gear",
+    "robot",
+    "bulb",
+    "code"
+   ]
+  }
+ ]
+}

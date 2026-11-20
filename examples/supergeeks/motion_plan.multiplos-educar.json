@@ -1,0 +1,154 @@
+{
+ "video": "SuperGeeks × Múltiplos Educar",
+ "brand": {
+  "logo_primary": "assets/sg-logo-dark.png",
+  "logo_icon": "assets/sg-icon.png",
+  "logo_partner": "assets/partner-logo.png"
+ },
+ "beats": [
+  {
+   "type": "scan_title",
+   "start": 0.1,
+   "end": 3.6,
+   "text": "MUITO ALÉM",
+   "label": "// MÚLTIPLOS EDUCAR",
+   "size": 120,
+   "top": 1000
+  },
+  {
+   "type": "lock_tag",
+   "start": 5.5,
+   "end": 7.84,
+   "box": [
+    90,
+    240,
+    440,
+    440
+   ],
+   "tag": "UM PASSO À FRENTE",
+   "label": "FUTURO_DETECTADO",
+   "tag_pos": [
+    150,
+    1090
+   ]
+  },
+  {
+   "type": "assemble",
+   "start": 12.55,
+   "end": 14.0,
+   "words": [
+    "CURSO",
+    "MAKER"
+   ],
+   "label": "<curso_maker />",
+   "top": 980
+  },
+  {
+   "type": "roll_range",
+   "start": 14.05,
+   "end": 16.1,
+   "first": "",
+   "mid": "INFANTIL",
+   "rolls": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "label": "A PARTIR DO",
+   "unit": "",
+   "hidesCaptions": true
+  },
+  {
+   "type": "circuit_tech",
+   "start": 18.55,
+   "end": 20.6,
+   "label": "CÓDIGO + ROBÓTICA"
+  },
+  {
+   "type": "count_blocks",
+   "start": 21.55,
+   "end": 23.45,
+   "value": 100,
+   "suffix": "%",
+   "word": "PRÁTICA",
+   "segments": 10
+  },
+  {
+   "type": "doodle_burst",
+   "start": 23.45,
+   "end": 25.9,
+   "tag": "PROJETOS REAIS",
+   "hand": "criando!",
+   "bulb": [
+    800,
+    180
+   ],
+   "tag_pos": [
+    150,
+    1090
+   ]
+  },
+  {
+   "type": "terminal_list",
+   "start": 27.1,
+   "end": 31.45,
+   "command": "supergeeks --skills",
+   "items": [
+    {
+     "text": "raciocínio_lógico",
+     "at": 0.56
+    },
+    {
+     "text": "pensamento_crítico",
+     "at": 2.12
+    },
+    {
+     "text": "concentração",
+     "at": 3.31
+    }
+   ]
+  },
+  {
+   "type": "prism_word",
+   "start": 31.6,
+   "end": 33.3,
+   "text": "INOVAÇÃO",
+   "size": 150,
+   "out": 1.5,
+   "seed": 7
+  },
+  {
+   "type": "prism_word",
+   "start": 33.2,
+   "end": 35.4,
+   "text": "PREPARAÇÃO",
+   "size": 102,
+   "out": 2.0,
+   "seed": 9
+  },
+  {
+   "type": "iris",
+   "start": 44.81,
+   "end": 45.21
+  },
+  {
+   "type": "space_endcard",
+   "start": 45.17,
+   "end": 48.67,
+   "title": [
+    "MENTES DO",
+    "FUTURO"
+   ],
+   "sub": "> construindo juntos_",
+   "title_size": 70,
+   "partner_plate": true,
+   "orbit_icons": [
+    "gear",
+    "robot",
+    "bulb",
+    "code"
+   ]
+  }
+ ]
+}
