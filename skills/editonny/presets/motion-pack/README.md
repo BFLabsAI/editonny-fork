@@ -61,3 +61,12 @@ Place each beat on measured words from `transcripts/cut.json`; a beat may antici
 3. **Render once.** Review it at 1 fps yourself and run the gate. Fix safe-zone findings.
 4. **Send a light preview (< 30 MB)** of that exact file and ask: "Do you approve this render for export?" Approval of stills is not approval of the render. A file that changes (even by a few pixels) needs a new OK, unless the user explicitly pre-approves the change ("export directly").
 5. **Record the approval** (`workspace reference`), re-run the gate, `workspace export`, then `publish_final.py`.
+
+## Lessons from the Angelus and Múltiplos runs (keep for the next videos)
+
+- **Opening title width:** `scan_title` with 10 letters must be `size ≤ 100`, otherwise it crosses x 140–940 and the gate fails. 8 letters: ≤ 128.
+- **Dark partner logos** (navy text on the dark end card): use `partner_plate: true` (white rounded plate).
+- **Cut length drift:** after `waveform_cut` edge refinements the cut can be a few frames shorter than planned. Re-read `cut_timeline.json` and align the last blocks, the `iris` and the `space_endcard` to the real end (cut end + hold 3.5 s) before composing.
+- **Audio longer than video:** keep the music bed's `dur` equal to the video length, and if the render's audio is still a few ms longer, trim only the audio tail with `ffmpeg -c:v copy -t <video duration>`. Re-record the review and the user's approval for the new file.
+- **Gate vs footage text:** signs, shirts and boards in the recorded footage are filtered by comparing with `cut.mp4` (fuzzy match, ±3 s, tolerance 0.2 s around b-roll blocks). Changing any engine `.py` changes `engineHash`, so re-run `workspace review` and `workspace reference` for the unchanged candidate before the final gate.
+- **Render two videos sequentially** with a script (one Chrome at a time on 8 GB): ~5.5 min each; the whole round (2 videos) took ~25 min including previews.

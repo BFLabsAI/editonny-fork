@@ -136,7 +136,7 @@ def text_outside(video: Path, w: int, h: int, fps: float, ignore: list[tuple[flo
     ignore = ignore or []
     for k in range(n):
         t = k / fps
-        if any(x - 0.05 <= t <= y + 0.05 for x, y in ignore):
+        if any(x - 0.2 <= t <= y + 0.1 for x, y in ignore):   # editonny-fork: frame sampling lands up to ~0.2 s before a cut to footage
             continue
         for it in raw_value.get(f'f_{k + 1:05d}.jpg', []):
             if float(it.get("c", 1)) < CONF_MIN or len(re.sub(r"\W", "", str(it.get("t", "")))) < 2:
@@ -208,7 +208,7 @@ def drop_footage_text_cut(txt: dict, cut: Path, fps: float) -> dict:
                 for s, (x0, y0, x1, y1) in seen.get(k, []):
                     if not s:
                         continue
-                    if key == s or (len(key) >= 4 and (key in s or s in key)) or difflib.SequenceMatcher(None, key, s).ratio() >= 0.75:
+                    if key == s or (len(key) >= 3 and (key in s or s in key)) or difflib.SequenceMatcher(None, key, s).ratio() >= 0.75:
                         return True
                     # same printed object (a sign) whose small words the cut's OCR missed: horizontal overlap, close below
                     if min(bx + bw, x1) - max(bx, x0) > 0.5 * min(bw, x1 - x0) and 0 <= y0 - (by + bh) <= 220 and bh <= 40:
