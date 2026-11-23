@@ -34,6 +34,18 @@ It adds speed, a brand setup, a reusable premium motion system and the approval 
 | Quality gate | Footage text (wall signs, shirts, whiteboards) is told apart from our overlays; overlays still must sit in the safe zone | — |
 | Delivery | `scripts/publish_final.py` → `<project>/03-final-output/<dd>:<mm>-<title>/` | — |
 
+## Start a new video project (30 seconds)
+
+```bash
+git clone https://github.com/BFLabsAI/editonny-fork.git && cd editonny-fork && git checkout fast
+uv sync --locked --directory skills/editonny/engine
+scripts/new_video_project.sh ~/Videos/new-company --hyperframes
+```
+
+Put the Groq key in `~/Videos/new-company/.env`, drop the raw clips in `00-brutos-<client>/`, open Claude Code in that folder and say, for example: *"Edit the video of <client> with the editonny-fork repo. Follow FORK.md. Here is the brief: …"*.
+
+The detailed setup below is what the script does.
+
 ## Setup on a new machine / for a new company
 
 1. Clone the repo and switch to the `fast` branch.

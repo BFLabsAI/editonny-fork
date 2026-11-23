@@ -1,3 +1,11 @@
+# BF Labs fork (read this first)
+
+This repository is **editonny-fork**: upstream editonny plus fast media routes, the brand setup skills, a premium motion library and the approval process. **When a user asks to edit a video "using this repo", read [FORK.md](FORK.md) and `skills/editonny/SKILL.md` (router section at the top) before anything else, and follow that process** (brand setup once per brand → settings card → cut → motion plan → stills approval → render → preview approval → gate → export → publish).
+
+- Skills to load for a video job: `editonny`, and (new brand) `brand-setup`, `brand-intake`, `visual-style-direction`. New project folder: run `scripts/new_video_project.sh <folder>`.
+- The motion library is `skills/editonny/presets/motion-pack/` (README has the beats, banned devices and lessons learned). A complete approved example is in `examples/supergeeks/`.
+- Never commit `.env` or client footage. Client-specific files belong in the video project, not in this repo (examples excepted).
+
 # Working on editonny
 
 Open-source local video editing through conversation. One portable skill owns the engine and visual library; the browser guide helps users build requests.
