@@ -1,96 +1,97 @@
 # editonny-fork (BF Labs)
 
-This is a fork of [soumatheusgomes/editonny](https://github.com/soumatheusgomes/editonny) (MIT). Work happens on branch `fast`; `main` follows upstream. It turns a talking-head recording plus b-roll into a premium vertical video, with everything editonny guarantees:
-- cuts measured on the speech;
-- faithful captions;
-- nothing added without a request;
-- the user approves every step;
-- the export is verified.
+A fork of [soumatheusgomes/editonny](https://github.com/soumatheusgomes/editonny) (MIT). Work lives on branch `fast`; `main` follows upstream. It turns **raw phone footage + a brief** into a **premium vertical video** (Reels/TikTok/Shorts, 9:16), keeping everything editonny guarantees (cuts measured on the speech, faithful captions, nothing added without a request, the user approves each step, the export is verified), and adds:
 
-It adds speed, a brand setup, a reusable premium motion system and the approval process we refined with a real client (SuperGeeks × Colégio Miguel Couto, Nov 2026).
+- **speed** (hardware encode on Mac, Groq transcription, timing log);
+- **brand setup** (interview → brand files that every video reads);
+- a **premium motion library** (11 beat types, brand colours, safe-zone rules);
+- the **approval process** refined on real client videos (stills → render → preview → gate → export).
 
-## What is in here
+The repo holds the **framework only**. Client data (footage, logos, keys, exports) stays in each video project; `examples/supergeeks/` is a complete, approved reference of what a finished brand looks like.
 
-| Path | What |
-|---|---|
-| `skills/editonny/` | The editing skill (engine + router). Read the **editonny-fork router** at the top of `SKILL.md` first. |
-| `skills/editonny/presets/motion-pack/` | **Premium motion library** (11 beat types), its system rules, banned devices and the approval workflow |
-| `skills/editonny/presets/` | Preset index and the SuperGeeks announcement preset |
-| `skills/brand-setup/` | Reads a brand's website CSS into a values-only design-system file |
-| `skills/brand-intake/` | Interview + reference frames → `brand.md`, `MOTION.md`, `video-design-system.yaml`, CLAUDE.md/AGENTS.md read-first rule |
-| `skills/visual-style-direction/` | Deep visual-direction mode for films and campaigns (merges into the same YAML) |
-| `examples/supergeeks/` | A complete, client-approved brand: design system, MOTION.md (with rejected devices), the motion plan of the delivered video |
-| `docs/PLANO-EDITONNY-FORK.md` | The optimisation plan and its execution status |
-
-## Fork changes to the engine (all tested against upstream's suites)
-
-| Area | Change | Result |
-|---|---|---|
-| Encode | VideoToolbox by default on macOS, calibrated by VMAF to x264 CRF 18; libx fallback with `EDITONNY_ENCODER=software` | ~6× faster |
-| Transcription | Groq `whisper-large-v3-turbo` backend. Only 16 kHz mono audio leaves the Mac; all local guards still run; local Whisper fallback | 2-min clip in 3.7 s instead of 140 s |
-| Timing | `EDITONNY_TIMING=<file>.jsonl` logs seconds per helper | — |
-| b-roll | `src_in` (compose route) and `mediaStart` (native route) in-points | — |
-| Native route | `palette` brand colours, music bed (`sounds[].type: "music"`), `captions.look: "plate"` + `fontSize` + `top` + `keywords`, end card without CTA, bigger co-brand logos | — |
-| Quality gate | Footage text (wall signs, shirts, whiteboards) is told apart from our overlays; overlays still must sit in the safe zone | — |
-| Delivery | `scripts/publish_final.py` → `<project>/03-final-output/<dd>:<mm>-<title>/` | — |
-
-## Start a new video project (30 seconds)
+## Start a new video project (about 5 minutes)
 
 ```bash
 git clone https://github.com/BFLabsAI/editonny-fork.git && cd editonny-fork && git checkout fast
 uv sync --locked --directory skills/editonny/engine
 scripts/new_video_project.sh ~/Videos/new-company --hyperframes
+scripts/benchmark_machine.sh        # optional: how fast is this machine? (see "Mac vs Linux VPS")
 ```
 
-Put the Groq key in `~/Videos/new-company/.env`, drop the raw clips in `00-brutos-<client>/`, open Claude Code in that folder and say, for example: *"Edit the video of <client> with the editonny-fork repo. Follow FORK.md. Here is the brief: …"*.
+1. Put the Groq key in `~/Videos/new-company/.env` (`GROQ_API_KEY=...`, never committed).
+2. Drop the raw clips in `~/Videos/new-company/00-brutos-<client>/`.
+3. Open Claude Code in `~/Videos/new-company/` and paste the prompt from [docs/PROMPT-NOVO-PROJETO.md](docs/PROMPT-NOVO-PROJETO.md).
 
-The detailed setup below is what the script does.
+## What the agent asks first, and what it generates
 
-## Setup on a new machine / for a new company
+**First (once per brand), if the project has no `MOTION.md` + `video-design-system.yaml`:**
+1. `brand-setup`, only if the brand has a website: asks for **the URL**, reads the site's real CSS and writes `design/brand-design-system.md` (fonts, weights, colours, radii, shadows, easings, counted from the CSS).
+2. `brand-intake` (always), two batches:
+   - *Batch 1:* brand name + what it does · who watches · what is promoted and the real link · the first-second feeling (calm, premium, playful, urgent, technical, warm, bold) · where it is published and which aspect ratios.
+   - *Batch 2:* colours (hex), fonts, **logo files** · 3–5 **reference frames** (`examples/`) · caption style · pace · music/SFX taste · b-roll rules and rules about people · colour intent and transitions · **five things the videos must never do**. Anything unknown becomes `ASK ME`; it never guesses.
+3. `visual-style-direction` only for brand films / series / multi-video campaigns.
 
-1. Clone the repo and switch to the `fast` branch.
-2. Install system tools:
-   ```bash
-   brew install ffmpeg uv node
-   ```
-3. Install the engine's Python dependencies:
-   ```bash
-   uv sync --locked --directory skills/editonny/engine
-   ```
-4. Link the skills into the video project (or install with `install.py`). Example:
-   ```bash
-   mkdir -p <video-project>/.claude/skills && for s in editonny brand-setup brand-intake visual-style-direction; do ln -sfn "$PWD/skills/$s" "<video-project>/.claude/skills/$s"; done
-   ```
-5. Install the HyperFrames agent skills: `hyperframes`, `hyperframes-cli`, `hyperframes-registry` and `media-use`.
-   ```bash
-   npx hyperframes@0.8.179 skills
-   ```
-6. Put `GROQ_API_KEY=...` in a `.env` file in the video project root. Never commit it; `.env` is gitignored.
-7. Run the diagnostic:
-   ```bash
-   python3 skills/editonny/scripts/editonny.py doctor
-   ```
+It writes, in the project root: `brand.md`, `MOTION.md` (prose rules), `video-design-system.yaml` (machine contract with the same ids), `design/…`, and the read-first rule in `CLAUDE.md` and `AGENTS.md`. Logos need transparent backgrounds (it makes them if you only have JPG/PNG on white).
 
-**Video project layout** (recommended):
-- `00-brutos-<client>/<shoot>/` holds the raw footage and is never modified.
-- `01-generated-assets/` holds every generated file.
-- `03-final-output/<dd>:<mm>-<title>/` gets one folder per delivered video.
+**Then, per video:** it inspects the clips you point at and shows a **settings card** (goal, clips and order, image, format, language, captions, cleanup, audio and music, visuals, review/delivery). Nothing is cut until you answer.
 
-## The process (per brand, then per video)
+**After your OK**, with no further questions until a blocking defect:
 
-1. **Brand setup, once per brand:**
-   - run `brand-setup` if the brand has a site;
-   - always run `brand-intake`;
-   - this writes `MOTION.md` and `video-design-system.yaml`, plus logos with transparent backgrounds.
-2. **Settings card**, as in editonny. It lists the selected clips (include clips that only carry script audio), music (always a confirmed choice) and the motion layer. Wait for an explicit OK.
-3. **Transcribe** with Groq, at most 2 heavy processes at a time. Then cut the best take of each line on the waveform, verify the cut, run audit_cut, face_layout and align_words.
-4. **Map the b-roll:** one contact row per take at 1 fps, then choose in-points and build evidence blocks. Phone/script footage under the voice must be 100% covered.
-5. **Write `motion_plan.json`** with the beat library, add punch-in blocks on every return to the speaker, and add plate captions and the music bed.
-6. **Approval loop:**
-   1. send stills of every beat and get an OK;
-   2. render once and do your own 1 fps review plus the gate;
-   3. send a light preview of that exact file and get an OK;
-   4. `workspace reference`, then the gate, `workspace export` and `publish_final.py`.
+| Step | Output (inside `01-generated-assets/<job>/`) |
+|---|---|
+| Transcribe (Groq, audio only) | `project/v001/edit/transcripts/*.json` |
+| Cut: best take of each line, on the waveform | `edit/edl.json`, `edit/cut.mp4`, `edit/verify/cut_report.json` |
+| Contact sheets of every b-roll take; b-roll windows | `project/assets/broll/br_*.mp4` (+ `plan.tsv`) |
+| Motion plan from the measured words | `edit/motion_plan.json` → `compositions/scenes/mp-*.html` |
+| Music bed under the voice | `assets/music/bed.m4a` |
+| **Stills of every beat → you approve** | `snapshots*/contact-sheet*.jpg` |
+| Full render (HyperFrames) + own 1 fps review | `renders/final-v*.mp4` |
+| **Light preview (< 30 MB) → you approve that exact file** | `renders/preview-v*.mp4` |
+| Quality gate (text in safe zone, loudness −14 LUFS, geometry, decode…) → export | `exports/*-final.mp4` |
+| Publish | `03-final-output/<dd>:<mm>-<title>/…mp4` |
+
+## What is in the repo
+
+| Path | What |
+|---|---|
+| `skills/editonny/` | The editing skill (engine + router). The **router section at the top of `SKILL.md`** is the fork's entry point |
+| `skills/editonny/presets/motion-pack/` | Premium motion library: `motion_pack.py`, beat types, system rules, banned devices, lessons learned |
+| `skills/editonny/presets/presenter-broll.md` | The structure of a "presenter + b-roll" announcement |
+| `skills/brand-setup`, `brand-intake`, `visual-style-direction` | Brand setup skills (adapted, MIT) |
+| `scripts/video/` | `prepare_broll.py`, `build_music_bed.py`, `assemble_project.py` (see its README) |
+| `scripts/new_video_project.sh` · `scripts/benchmark_machine.sh` · `skills/editonny/scripts/publish_final.py` | Project bootstrap · machine speed test · delivery to `03-final-output` |
+| `examples/supergeeks/` | A complete approved brand (design system, MOTION.md, three motion plans). Use as a model, do not copy its colours |
+| `docs/PLANO-EDITONNY-FORK.md` | Optimisation plan and its measured results |
+
+## Engine changes (all pass upstream's test suites)
+
+| Area | Change | Effect |
+|---|---|---|
+| Encode | VideoToolbox on macOS (calibrated by VMAF to x264 CRF 18); libx264/x265 elsewhere; `EDITONNY_ENCODER=software` forces it | ~5× faster on a Mac |
+| Transcription | Groq `whisper-large-v3-turbo`; only 16 kHz mono audio leaves the machine; all local guards still run; local Whisper as fallback | 2 min of speech in ~4 s |
+| Timing | `EDITONNY_TIMING=<file>.jsonl` logs seconds per helper | — |
+| b-roll | `src_in` / `mediaStart` in-points | — |
+| Native route | `palette` brand colours, music bed (`sounds[].type: "music"`), plate captions + keywords, end card without CTA | — |
+| Quality gate | Text that is already in the footage (signs, shirts, boards) is told apart from our overlays | no false failures |
+
+## Mac vs Linux VPS (what carries over)
+
+| Piece | Mac (Apple Silicon) | Ubuntu VPS |
+|---|---|---|
+| Transcription | Groq (network) | **same speed** (network) |
+| Video encode | hardware (VideoToolbox) | **software libx264/x265** — the fork switches by itself; slower per core; scales with vCPUs |
+| HyperFrames render (headless Chrome) | 1 worker on 8 GB; GPU capture | auto workers with 24 GB (more parallel Chromes), but **no GPU capture** |
+| OCR in the gate | Apple Vision | Tesseract (+ Portuguese data) |
+| Local Whisper fallback | MLX | faster-whisper (CPU) |
+
+Run `scripts/benchmark_machine.sh` on both machines and compare; it prints the encode times, which encoder the fork picks and a HyperFrames synthetic render time. On Ubuntu also run `python3 skills/editonny/scripts/editonny.py doctor` and follow `skills/editonny/references/setup.md` for the Chrome and Tesseract packages. An NVIDIA GPU would allow `h264_nvenc`, which is **not implemented** in the fork yet.
+
+## Rules the agent follows (details in the router and the motion-pack README)
+
+- Never modify raw footage. Never commit `.env` or client files.
+- Settings card first; wait for an explicit reply. Stills approved before any render. Preview of the exact file approved before export. A changed file needs a new OK.
+- Safe zone on 1080×1920: text inside x 140–940, y 170–1632; never over a face.
+- 8 GB machines: at most 2 heavy processes at a time; render one video at a time.
 
 ## Keeping up with upstream
 
@@ -98,4 +99,4 @@ The detailed setup below is what the script does.
 git fetch upstream && git checkout main && git merge --ff-only upstream/main && git checkout fast && git rebase main
 ```
 
-Then run the engine and unit test suites before using it on a job.
+(`git remote add upstream https://github.com/soumatheusgomes/editonny.git` once.) Run the unit and integration tests before using it on a job.

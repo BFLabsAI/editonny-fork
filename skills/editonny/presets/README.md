@@ -5,7 +5,7 @@ Read this table, then load **one** preset file. Presets set structure and method
 | Preset | Use when | File |
 |---|---|---|
 | **Premium motion pack (any brand)** | Every edit with motion/lettering: beat library, approval loop, safe-zone rules | [motion-pack/README.md](motion-pack/README.md) |
-| SuperGeeks announcement | SuperGeeks school footage: one main speech clip + takes (kids, maker projects), 9:16 announcement | [supergeeks-anuncio.md](supergeeks-anuncio.md) |
+| Presenter + b-roll announcement | One person speaks the whole video, takes cover ~half of the screen (partners, schools, brands), 9:16 | [presenter-broll.md](presenter-broll.md) |
 | Talking head | One person to camera, no b-roll; clean cuts, captions, light punch-ins only if asked | standard editonny defaults |
 | Tutorial / steps | Screen or hands-on steps; hook → steps → result → action | standard defaults + `engine/references/block-direction.md` |
 

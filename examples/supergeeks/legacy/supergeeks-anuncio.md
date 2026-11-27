@@ -1,3 +1,5 @@
+> Historical note from the first SuperGeeks videos. The generic version of this preset is `skills/editonny/presets/presenter-broll.md`.
+
 # Preset: SuperGeeks school-partnership announcement (9:16, premium)
 
 Load only when the router picks this preset. Visual values (colours, fonts, caption look, safe areas, rhythm) come from the project's `MOTION.md` / `video-design-system.yaml`; this file sets structure and method, never the look.
