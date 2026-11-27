@@ -2709,7 +2709,7 @@ def captions(M):
         fs = int(lg.get('fontSize') or F['captionFontSize'])  # editonny-fork: captions.fontSize (brand size, e.g. MOTION.md)
         hcap = round(fs * 1.3)
         if lg.get('look') == 'plate':   # editonny-fork: thin text on a translucent plate (brand captions)
-            M.css('captions', '.cap{position:absolute;left:40px;right:40px;text-align:center;white-space:nowrap;opacity:0;z-index:50}\n.cap .pl{display:inline-block;font-weight:800;color:#ffffff;letter-spacing:.3px;line-height:1.2;padding:.14em .55em .18em;border-radius:.5em;background:' + str(lg.get('plate', 'rgba(27,33,47,.74)')) + ';box-shadow:0 8px 24px rgba(0,0,0,.25)}')
+            M.css('captions', '.cap{position:absolute;left:40px;right:40px;text-align:center;white-space:nowrap;opacity:0;z-index:50' + (';font-family:"%s",Montserrat,sans-serif' % str(lg['fontFamily']).replace('"', '') if lg.get('fontFamily') else '') + '}\n.cap .pl{display:inline-block;font-weight:800;color:#ffffff;letter-spacing:.3px;line-height:1.2;padding:.14em .55em .18em;border-radius:.5em;background:' + str(lg.get('plate', 'rgba(27,33,47,.74)')) + ';box-shadow:0 8px 24px rgba(0,0,0,.25)}')
         else:
             M.css('captions', '.cap{position:absolute;left:40px;right:40px;text-align:center;white-space:nowrap;font-weight:900;color:#ffffff;\n  opacity:0;letter-spacing:.5px;-webkit-text-stroke:10px $captionOutline;paint-order:stroke fill;text-shadow:0 6px 18px rgba(0,0,0,.45);z-index:50}')
     (n, last) = (0, None)
@@ -2719,10 +2719,10 @@ def captions(M):
             continue
         box = box_caption(M, a)
         text = ' '.join((x['text'] for x in c)).rstrip(',.')
-        width = measure_text(text.upper() if style == 'standard' else text, 'Montserrat', 900 if style == 'standard' else 700, fs)
+        width = measure_text(text.upper() if style == 'standard' and lg.get('case') != 'as-spoken' else text, 'Montserrat', 900 if style == 'standard' else 700, fs)
         top = int(lg['top']) if lg.get('top') is not None else top_caption(M, a, b, hcap, last, box, width + (20 if style == 'standard' else 0.9 * fs) + 24)  # editonny-fork: fixed caption row
         last = top
-        if style == 'standard':
+        if style == 'standard' and lg.get('case') != 'as-spoken':   # editonny-fork: captions.case "as-spoken" keeps the spoken case
             text = text.upper()
         start_time = max(a, M.T0)
         placement = f'top:{top}px;font-size:{fs}px'
@@ -2934,6 +2934,16 @@ def sounds(M):
         n += 1
     return n
 FONTS_CSS = '@font-face{font-family:Montserrat;src:url("assets/fonts/Montserrat.ttf") format("truetype");font-weight:100 900;font-display:block}\n@font-face{font-family:Caveat;src:url("assets/fonts/Caveat.ttf") format("truetype");font-weight:400 700;font-display:block}\n@font-face{font-family:Mono;src:url("assets/fonts/JetBrainsMono.ttf") format("truetype");font-weight:100 800;font-display:block}'
+def brand_fonts_css(cfg):
+    """editonny-fork: FONTS_CSS plus the brand fonts listed in project.json "fonts" ([{family, file, weight}])."""
+    extra = []
+    for f in (cfg or {}).get('fonts') or []:
+        if isinstance(f, dict) and f.get('family') and f.get('file'):
+            fmt = 'woff2' if str(f['file']).endswith('.woff2') else 'truetype'
+            extra.append('@font-face{font-family:"%s";src:url("%s") format("%s");font-weight:%s;font-display:block}' % (
+                str(f['family']).replace('"', ''), str(f['file']).replace('"', ''), fmt, f.get('weight', '100 900')))
+    return FONTS_CSS + ('\n' + '\n'.join(extra) if extra else '')
+
 BASE_CSS = '*{box-sizing:border-box;margin:0;padding:0}\nhtml,body{width:${W}px;height:${H}px;overflow:hidden;background:#000}\n#root{position:relative;width:100%;height:100%;overflow:hidden;font-family:Montserrat;background:#000;color:$ink}\n#stage{position:absolute;inset:0}\n#bg{position:absolute;inset:0;opacity:0;$background}\n#border{position:absolute;left:${mx}px;top:${my}px;width:${mw}px;height:${mh}px;border-radius:${radius}px;opacity:0;box-shadow:$border}\n#frame{position:absolute;left:0;top:0;width:${W}px;height:${H}px;overflow:hidden}\n#inner,#innerp{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0}\n#cam,.person-behind,.last{position:absolute;left:${vx}px;top:${vy}px;width:${vw}px;height:${vh}px;object-fit:cover}\n#behind,#pieces,#backgrounds{position:absolute;inset:0}\n.parallax-background{position:absolute;inset:0;transform-origin:50% 50%}\n.track{position:absolute;inset:0;pointer-events:none}'
 
 class _canonical(HTMLParser):
@@ -3005,7 +3015,7 @@ def clean_pieces_generated():
 def write_tracks(M):
     """Write tracks."""
     written = []
-    fonts = FONTS_CSS
+    fonts = brand_fonts_css(M.P.cfg)
     for F in M.tracks:
         (start_time, end) = window_records(F.R)
         if start_time is None:
@@ -3119,7 +3129,7 @@ def build(P, mode, T0, T1):
     VD = round(M.VFIM - M.T0, 3)
     tv = {'mx': M.FRAME[0], 'my': M.FRAME[1], 'mw': M.FRAME[2], 'mh': M.FRAME[3], 'radius': M.F['radius'], 'W': M.W, 'H': M.H, 'vx': f'{round(M.ox, 1):g}', 'vy': f'{round(M.oy, 1):g}', 'vw': f'{round(M.dw, 1):g}', 'vh': f'{round(M.dh, 1):g}'}
     tv.update(M.E)
-    css = FONTS_CSS + '\n' + Template(BASE_CSS).substitute(tv) + '\n' + '\n'.join(M._CSS.values())
+    css = brand_fonts_css(P.cfg) + '\n' + Template(BASE_CSS).substitute(tv) + '\n' + '\n'.join(M._CSS.values())
     gsap = 'assets/gsap.min.js' if os.path.exists(os.path.join(HERE, 'assets', 'gsap.min.js')) else GSAP_URL
     title = escape(P.cfg.get('title', 'My video'))
     data_scenes = ''
