@@ -6,7 +6,7 @@ when linking is impossible) the final video and its sidecars into
 <final-root>/<pattern>/, one subfolder per video, never overwriting anything.
 
 Usage:
-  python3 publish_final.py --final-root /path/03-final-output --title "angelus anuncio" \
+  python3 publish_final.py --final-root /path/03-final-output --title "acme school announcement" \
       /path/exports/title-v001-final.mp4 [/path/exports/title-v001-final.srt ...]
 Pattern default: "{dd}:{mm}-{title}" (the user's chosen folder naming); --pattern overrides it.
 """
